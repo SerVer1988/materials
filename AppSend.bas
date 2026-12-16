@@ -519,6 +519,58 @@ Private Function SendToCloud(material As String, detail As String, sheet As Stri
     SendToCloud = PostRow(ACCESS_CODE & "::inbox", payload, stamp)
 End Function
 
+Private Function QueueCommand(ByVal payloadJson As String) As String
+    On Error GoTo EH
+
+    Dim fso As Object
+    Dim shell As Object
+    Dim tempPath As String
+    Dim psPath As String
+    Dim ts As Object
+    Dim ps As String
+    Dim cmd As String
+
+    Set fso = CreateObject("Scripting.FileSystemObject")
+    Set shell = CreateObject("WScript.Shell")
+
+    tempPath = fso.BuildPath( _
+        fso.GetSpecialFolder(2).Path, _
+        "materials_queue_" & NewUid() & ".json")
+
+    Set ts = fso.CreateTextFile(tempPath, True, False)
+    ts.Write payloadJson
+    ts.Close
+
+    psPath = fso.BuildPath( _
+        fso.GetSpecialFolder(2).Path, _
+        "materials_queue_" & NewUid() & ".ps1")
+
+    ps = ""
+    ps = ps & "$ErrorActionPreference='Stop'" & vbCrLf
+    ps = ps & "$url='" & SB_URL & "/rest/v1/command_queue'" & vbCrLf
+    ps = ps & "$key='" & SB_KEY & "'" & vbCrLf
+    ps = ps & "$body=Get-Content -Raw -LiteralPath '" & Replace(tempPath, "'", "''") & "'" & vbCrLf
+    ps = ps & "$headers=@{'apikey'=$key;'Authorization'=('Bearer '+$key);'Content-Type'='application/json';'Prefer'='return=minimal'}" & vbCrLf
+    ps = ps & "Invoke-RestMethod -Uri $url -Method Post -Headers $headers -Body $body | Out-Null" & vbCrLf
+    ps = ps & "Remove-Item -LiteralPath '" & Replace(tempPath, "'", "''") & "' -Force -ErrorAction SilentlyContinue" & vbCrLf
+    ps = ps & "Remove-Item -LiteralPath '" & Replace(psPath, "'", "''") & "' -Force -ErrorAction SilentlyContinue" & vbCrLf
+
+    Set ts = fso.CreateTextFile(psPath, True, False)
+    ts.Write ps
+    ts.Close
+
+    cmd = "powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File " & _
+          """" & psPath & """"
+
+    shell.Run cmd, 0, False
+
+    QueueCommand = ""
+    Exit Function
+
+EH:
+    QueueCommand = "Ошибка очереди: " & Err.Description
+End Function
+
 Private Function SendPlanToCloud(orderKey As String, planText As String, ByRef msgId As String) As String
     Dim stamp As String
     Dim payload As String
