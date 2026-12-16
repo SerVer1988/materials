@@ -2,40 +2,40 @@ Attribute VB_Name = "AppSend"
 Option Explicit
 
 ' ============================================================
-' ËÈÑÒÎÂÎÉ ÌÀÒÅÐÈÀË - ìàêðîñû CorelDRAW äëÿ ïðèëîæåíèÿ (îäèí ìîäóëü)
+' ЛИСТОВОЙ МАТЕРИАЛ - макросы CorelDRAW для приложения (один модуль)
 '
-' ÏÎÐßÄÎÊ ÐÀÁÎÒÛ
-'   1) Çàøëè â íîâûé ôàéë:  ÎòêðûòüÇàêàç  - çàíîñèò â ïðèëîæåíèå âñå ìàòåðèàëû çàêàçà ("íóæíî")
-'      è ïîêàçûâàåò, êàêèå ëèñòû è îáðåçêè åñòü â íàëè÷èè, à êàêèõ íåò.
-'   2) Ðåæåòå: âàøà ïëàøêà (ìàêðîñ ÎáðàáîòàòüÂûäåëåíèå) ôîðìèðóåò ñòðîêó, îòïðàâëÿåò â Excel è âûçûâàåò
-'      ÎòïðàâèòüÑòðîêóÂÏðèëîæåíèå - "âûðåçàíî" óõîäèò â ïðèëîæåíèå ñ ðåàëüíûì ðàçìåðîì îáúåêòîâ.
-'   3) Äåòàëü èñïîð÷åíà: ìàêðîñ ÎáðàáîòàòüÁðàê (òà æå ïëàøêà) - óõîäèò òîëüêî â áðàê, äåòàëü âåðí¸òñÿ â çàêàç.
-'   4) Çàêàç ãîòîâ:  ÇàêðûòüÇàêàç.   Âñå ïóíêòû îòêðûòèÿ/çàêðûòèÿ â îäíîì îêíå: Ìåíþ.
-'   Çàêàç = èìÿ ôàéëà (áåç .cdr), êàòåãîðèþ âíóòðè ôàéëà ìîæíî ìåíÿòü.
+' ПОРЯДОК РАБОТЫ
+'   1) Зашли в новый файл:  ОткрытьЗаказ  - заносит в приложение все материалы заказа ("нужно")
+'      и показывает, какие листы и обрезки есть в наличии, а каких нет.
+'   2) Режете: ваша плашка (макрос ОбработатьВыделение) формирует строку, отправляет в Excel и вызывает
+'      ОтправитьСтрокуВПриложение - "вырезано" уходит в приложение с реальным размером объектов.
+'   3) Деталь испорчена: макрос ОбработатьБрак (та же плашка) - уходит только в брак, деталь вернётся в заказ.
+'   4) Заказ готов:  ЗакрытьЗаказ.   Все пункты открытия/закрытия в одном окне: Меню.
+'   Заказ = имя файла (без .cdr), категорию внутри файла можно менять.
 '
-' Ôîðìàò ïîäïèñè äåòàëè (÷àñòè ÷åðåç "_", íóæíû ïåðâûå 8, äàëüøå ïóòü ê ôàéëó):
-'   Íîìåð_Çàêàç÷èê_×òî èìåííî_Ìàòåðèàë_Ðàçìåð äåòàëè_Ðàçìåð ëèñòà_Êîë-âî ëèñòîâ_Äëèíà ðåçà(ìì)_ïóòü ê ôàéëó
+' Формат подписи детали (части через "_", нужны первые 8, дальше путь к файлу):
+'   Номер_Заказчик_Что именно_Материал_Размер детали_Размер листа_Кол-во листов_Длина реза(мм)_путь к файлу
 '
-' ÂÀÆÍÎ: ïåðåä èìïîðòîì óäàëèòå èç ïðîåêòà ñòàðûå ìîäóëè: AppSend, SendOrder, ìàêðîñ çàÿâêè â ÏËÀÍ
-' (ÎòïðàâèòüÂÏëàí) è GenerateArtisticOrderText - âñ¸ ýòî òåïåðü â ýòîì ìîäóëå.
+' ВАЖНО: перед импортом удалите из проекта старые модули: AppSend, SendOrder, макрос заявки в ПЛАН
+' (ОтправитьВПлан) и GenerateArtisticOrderText - всё это теперь в этом модуле.
 ' ============================================================
 
-' >>> Êîä äîñòóïà ê ïðèëîæåíèþ (ïîêàçàí â øàïêå ïðèëîæåíèÿ) <<<
+' >>> Код доступа к приложению (показан в шапке приложения) <<<
 Private Const ACCESS_CODE As String = "BOTSAD27"
-' >>> Ðèñîâàòü íà ëèñòå áëîê ñ ìàòåðèàëàìè çàêàçà (êàê ðàíüøå GenerateArtisticOrderText) <<<
+' >>> Рисовать на листе блок с материалами заказа (как раньше GenerateArtisticOrderText) <<<
 Private Const DRAW_BLOCK As Boolean = True
-' >>> Ñêîëüêî ñåêóíä æäàòü îòâåò ïðèëîæåíèÿ ïðî íàëè÷èå <<<
-
-' >>> Ìèíèìàëüíûé ðàçìåð øðèôòà ïîäïèñåé, êîòîðûå ÷èòàåò ÎòêðûòüÇàêàç (ìåëêèå òåõíè÷åñêèå òåêñòû ïðîïóñêàþòñÿ) <<<
+' >>> Сколько секунд ждать ответ приложения про наличие <<<
+Private Const REPLY_WAIT_SEC As Long = 15
+' >>> Минимальный размер шрифта подписей, которые читает ОткрытьЗаказ (мелкие технические тексты пропускаются) <<<
 Private Const LABEL_MIN_SIZE As Double = 38
 
-' (íåîáÿçàòåëüíî) Chrome-ïðèëîæåíèå: ID, ÷òîáû ìàêðîñ âûâîäèë åãî íà ïåðåäíèé ïëàí. Ïóñòî = íå îòêðûâàòü.
+' (необязательно) Chrome-приложение: ID, чтобы макрос выводил его на передний план. Пусто = не открывать.
 Private Const CHROME_APP_ID As String = ""
 Private Const CHROME_PROFILE As String = "Default"
-' Àäðåñ ïðèëîæåíèÿ - òîëüêî äëÿ çàïàñíîãî âàðèàíòà (åñëè îáëàêî íåäîñòóïíî)
+' Адрес приложения - только для запасного варианта (если облако недоступно)
 Private Const APP_URL As String = "https://server1988.github.io/materials/"
 
-' Äàííûå îáëàêà (òå æå, ÷òî â ïðèëîæåíèè)
+' Данные облака (те же, что в приложении)
 Private Const SB_URL As String = "https://yqchdjnlblgmeugqpamu.supabase.co"
 Private Const SB_KEY As String = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlxY2hkam5sYmxnbWV1Z3FwYW11Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU2ODY1NTEsImV4cCI6MjA5MTI2MjU1MX0._wdyti574OjkiJEhciruc1bneaifuzDT9OQwAuUQaM0"
 
@@ -52,41 +52,41 @@ Private Const SB_KEY As String = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiO
 #End If
 
 ' ============================================================
-'  ÒÎ×ÊÈ ÂÕÎÄÀ
+'  ТОЧКИ ВХОДА
 ' ============================================================
 
-Sub Ìåíþ()
+Sub Меню()
     Dim ans As String
-    ans = InputBox("×òî ñäåëàòü?" & vbCrLf & vbCrLf & _
-        "1 - Îòêðûòü çàêàç (ìàòåðèàëû â ïðèëîæåíèå + íàëè÷èå)" & vbCrLf & _
-        "2 - Çàêðûòü çàêàç" & vbCrLf & _
-        "3 - Òîëüêî áëîê ìàòåðèàëîâ íà ëèñòå (áåç îòïðàâêè)", "Ëèñòîâîé ìàòåðèàë", "1")
+    ans = InputBox("Что сделать?" & vbCrLf & vbCrLf & _
+        "1 - Открыть заказ (материалы в приложение + наличие)" & vbCrLf & _
+        "2 - Закрыть заказ" & vbCrLf & _
+        "3 - Только блок материалов на листе (без отправки)", "Листовой материал", "1")
     Select Case Trim(ans)
-        Case "1": ÎòêðûòüÇàêàç
-        Case "2": ÇàêðûòüÇàêàç
-        Case "3": ÁëîêÌàòåðèàëîâ
-    End Selectа
+        Case "1": ОткрытьЗаказ
+        Case "2": ЗакрытьЗаказ
+        Case "3": БлокМатериалов
+    End Select
 End Sub
 
-' 1) Çàøëè â ôàéë: âñå ìàòåðèàëû çàêàçà - â ïðèëîæåíèå ("íóæíî"), è îòâåò: êàêèå ëèñòû åñòü, êàêèõ íåò
-Sub ÎòêðûòüÇàêàç()
+' 1) Зашли в файл: все материалы заказа - в приложение ("нужно"), и ответ: какие листы есть, каких нет
+Sub ОткрытьЗаказ()
     Dim key As String, planText As String, errText As String
     Dim msgId As String, reply As String
     Dim cancelled As Boolean
 
     If ActiveDocument Is Nothing Then
-        MsgBox "Íåò îòêðûòîãî äîêóìåíòà!", vbCritical
+        MsgBox "Нет открытого документа!", vbCritical
         Exit Sub
     End If
 
     key = DocOrderKey()
     If key = "" Then
-        MsgBox "Íå óäàëîñü îïðåäåëèòü çàêàç ïî èìåíè ôàéëà.", vbExclamation
+        MsgBox "Не удалось определить заказ по имени файла.", vbExclamation
         Exit Sub
     End If
 
     If Not BuildOrderText(key, planText, cancelled) Then
-        If Not cancelled Then MsgBox "Íà ëèñòå íå íàéäåíî íè îäíîé ïîäïèñè ñ ìàòåðèàëîì è ðàçìåðîì.", vbExclamation
+        If Not cancelled Then MsgBox "На листе не найдено ни одной подписи с материалом и размером.", vbExclamation
         Exit Sub
     End If
 
@@ -94,22 +94,22 @@ Sub ÎòêðûòüÇàêàç()
 
     errText = SendPlanToCloud(key, planText, msgId)
     If errText <> "" Then
-        MsgBox "Íå óäàëîñü îòïðàâèòü çàÿâêó â ïðèëîæåíèå:" & vbCrLf & errText, vbExclamation
+        MsgBox "Не удалось отправить заявку в приложение:" & vbCrLf & errText, vbExclamation
         Exit Sub
     End If
 
     reply = WaitReply(msgId)
     If reply = "" Then
-        MsgBox "Çàÿâêà îòïðàâëåíà (çàêàç " & key & ")." & vbCrLf & vbCrLf & _
-               "Ïðèëîæåíèå íå îòâåòèëî çà " & REPLY_WAIT_SEC & " ñ. Îòêðîéòå åãî (õîòÿ áû íà îäíîì óñòðîéñòâå): " & _
-               "ìàòåðèàëû ïîÿâÿòñÿ ñàìè, íàëè÷èå áóäåò âèäíî â «Ïëàí - Çàêóïêà».", vbInformation, "Îòêðûòü çàêàç"
+        MsgBox "Заявка отправлена (заказ " & key & ")." & vbCrLf & vbCrLf & _
+               "Приложение не ответило за " & REPLY_WAIT_SEC & " с. Откройте его (хотя бы на одном устройстве): " & _
+               "материалы появятся сами, наличие будет видно в «План - Закупка».", vbInformation, "Открыть заказ"
     Else
-        MsgBox "Çàêàç: " & key & vbCrLf & vbCrLf & reply, vbInformation, "Íàëè÷èå ìàòåðèàëîâ"
+        MsgBox "Заказ: " & key & vbCrLf & vbCrLf & reply, vbInformation, "Наличие материалов"
     End If
 End Sub
 
-' Òîëüêî áëîê ñ ìàòåðèàëàìè íà ëèñòå (áåç îòïðàâêè)
-Sub ÁëîêÌàòåðèàëîâ()
+' Только блок с материалами на листе (без отправки)
+Sub БлокМатериалов()
     Dim key As String, planText As String
     Dim cancelled As Boolean
     If ActiveDocument Is Nothing Then Exit Sub
@@ -118,10 +118,10 @@ Sub ÁëîêÌàòåðèàëîâ()
     DrawOrderBlock planText
 End Sub
 
-' 2) Ïðèíÿòü ÃÎÒÎÂÓÞ ñòðîêó èç âàøåãî ìàêðîñà-ïëàøêè è îòïðàâèòü â ïðèëîæåíèå.
-'    rawText - òî, ÷òî óæå ôîðìèðóåò âàø ìàêðîñ: Íîìåð_Çàêàç÷èê_Êàòåãîðèÿ_Ìàòåðèàë_Ðàçìåð_Ëèñò_Êîë-âî_Äëèíà ðåçà_ÏóòüÊÔàéëó
-'    isBrak = True - óõîäèò òîëüêî â áðàê. Ðàçìåð èçäåëèÿ áåð¸òñÿ èç ñòðîêè (ó âàñ îí óæå ñ÷èòàåòñÿ ïî ðåàëüíûì îáúåêòàì).
-Public Sub ÎòïðàâèòüÑòðîêóÂÏðèëîæåíèå(ByVal rawText As String, Optional ByVal isBrak As Boolean = False)
+' 2) Принять ГОТОВУЮ строку из вашего макроса-плашки и отправить в приложение.
+'    rawText - то, что уже формирует ваш макрос: Номер_Заказчик_Категория_Материал_Размер_Лист_Кол-во_Длина реза_ПутьКФайлу
+'    isBrak = True - уходит только в брак. Размер изделия берётся из строки (у вас он уже считается по реальным объектам).
+Public Sub ОтправитьСтрокуВПриложение(ByVal rawText As String, Optional ByVal isBrak As Boolean = False)
     Dim textContent As String, errText As String, key As String
     Dim parts(8) As String
     Dim filePath As String
@@ -132,13 +132,13 @@ Public Sub ÎòïðàâèòüÑòðîêóÂÏðèëîæåíèå(ByVal rawText As
 
     errText = ValidateLabel(textContent, key)
     If errText <> "" Then
-        MsgBox "Â ïðèëîæåíèå ÍÅ îòïðàâëåíî - îøèáêà â ñòðîêå:" & vbCrLf & vbCrLf & errText & vbCrLf & vbCrLf & _
-               "Íóæíî: Íîìåð_Çàêàç÷èê_×òî èìåííî_Ìàòåðèàë_Ðàçìåð_Ëèñò_Êîë-âî_Äëèíà ðåçà_Ïóòü ê ôàéëó", _
-               vbCritical, "Ïðèëîæåíèå: ïðîâåðêà ñòðîêè"
+        MsgBox "В приложение НЕ отправлено - ошибка в строке:" & vbCrLf & vbCrLf & errText & vbCrLf & vbCrLf & _
+               "Нужно: Номер_Заказчик_Что именно_Материал_Размер_Лист_Кол-во_Длина реза_Путь к файлу", _
+               vbCritical, "Приложение: проверка строки"
         Exit Sub
     End If
     If Not ParseTextDataApp(textContent, parts, filePath) Then
-        MsgBox "Â ïðèëîæåíèå ÍÅ îòïðàâëåíî: íå óäàëîñü ðàçîáðàòü ñòðîêó.", vbCritical, "Ïðèëîæåíèå"
+        MsgBox "В приложение НЕ отправлено: не удалось разобрать строку.", vbCritical, "Приложение"
         Exit Sub
     End If
 
@@ -155,30 +155,30 @@ Public Sub ÎòïðàâèòüÑòðîêóÂÏðèëîæåíèå(ByVal rawText As
     If errText = "" Then
         LaunchChromeApp
     Else
-        MsgBox "Â ïðèëîæåíèå ÍÅ îòïðàâëåíî:" & vbCrLf & errText, vbExclamation, "Ïðèëîæåíèå"
+        MsgBox "В приложение НЕ отправлено:" & vbCrLf & errText, vbExclamation, "Приложение"
     End If
 End Sub
 
-' 3) Çàêàç ãîòîâ: çàêðûòü
-Sub ÇàêðûòüÇàêàç()
+' 3) Заказ готов: закрыть
+Sub ЗакрытьЗаказ()
     Dim key As String, errText As String
     If ActiveDocument Is Nothing Then Exit Sub
     key = DocOrderKey()
     If key = "" Then
-        MsgBox "Íå óäàëîñü îïðåäåëèòü çàêàç ïî èìåíè ôàéëà.", vbExclamation
+        MsgBox "Не удалось определить заказ по имени файла.", vbExclamation
         Exit Sub
     End If
-    If MsgBox("Çàêðûòü çàêàç " & key & "?" & vbCrLf & vbCrLf & "Èòîã (ýêîíîìèÿ èëè ïåðåðàñõîä) ïîïàä¸ò â «Èòîãè».", vbYesNo + vbQuestion, "Çàêðûòü çàêàç") = vbNo Then Exit Sub
+    If MsgBox("Закрыть заказ " & key & "?" & vbCrLf & vbCrLf & "Итог (экономия или перерасход) попадёт в «Итоги».", vbYesNo + vbQuestion, "Закрыть заказ") = vbNo Then Exit Sub
     errText = SendCommandToCloud("closeOrder", key)
-    If errText <> "" Then MsgBox "Íå óäàëîñü îòïðàâèòü êîìàíäó:" & vbCrLf & errText, vbExclamation
+    If errText <> "" Then MsgBox "Не удалось отправить команду:" & vbCrLf & errText, vbExclamation
 End Sub
 
 ' ============================================================
-'  ÇÀßÂÊÀ ÏÎ ËÈÑÒÓ: ìàòåðèàëû èç âñåõ ïîäïèñåé
+'  ЗАЯВКА ПО ЛИСТУ: материалы из всех подписей
 ' ============================================================
 
 Private Function DocOrderKey() As String
-    ' Çàêàç = èìÿ îòêðûòîãî ôàéëà áåç .cdr
+    ' Заказ = имя открытого файла без .cdr
     Dim n As String
     On Error Resume Next
     n = ActiveDocument.Name
@@ -194,7 +194,7 @@ Private Function OneLine(ByVal t As String) As String
 End Function
 
 Private Function BuildOrderText(ByVal fileKey As String, ByRef outText As String, ByRef cancelled As Boolean) As Boolean
-    ' ×èòàåò âñå êðóïíûå ïîäïèñè íà ñòðàíèöå: ìàòåðèàë + ðàçìåð äåòàëè -> ñòðîêè "Ìàòåðèàë - ëèñò (äåòàëü) - N ëèñòà".
+    ' Читает все крупные подписи на странице: материал + размер детали -> строки "Материал - лист (деталь) - N листа".
     Dim doc As Document
     Dim oldBlock As ShapeRange
     Dim sh As Shape
@@ -227,14 +227,14 @@ Private Function BuildOrderText(ByVal fileKey As String, ByRef outText As String
         customerName = Mid(fileKey, underscorePos + 1)
     Else
         orderNumber = fileKey
-        customerName = "Íå îïðåäåëåí"
+        customerName = "Не определен"
     End If
 
     complexMat = ComplexMaterials()
     simpleMat = SimpleMaterials()
 
     Set regEx = CreateObject("VBScript.RegExp")
-    regEx.Pattern = "(\d+)[\s]*[xõXÕ\*][\s]*(\d+)"
+    regEx.Pattern = "(\d+)[\s]*[xхXХ\*][\s]*(\d+)"
     regEx.IgnoreCase = True
     regEx.Global = True
 
@@ -243,10 +243,10 @@ Private Function BuildOrderText(ByVal fileKey As String, ByRef outText As String
             If sh.Text.Story.Characters(1).Size > LABEL_MIN_SIZE Then
                 txtContent = Trim(sh.Text.Story.Text)
 
-                ' ïðîïóñêàåì ñàì áëîê çàêàçà
-                If InStr(1, txtContent, "Íîìåð çàêàçà:", vbTextCompare) = 0 And _
-                   InStr(1, txtContent, "Çàêàç÷èê:", vbTextCompare) = 0 And _
-                   InStr(1, txtContent, "Ìàòåðèàë:", vbTextCompare) = 0 Then
+                ' пропускаем сам блок заказа
+                If InStr(1, txtContent, "Номер заказа:", vbTextCompare) = 0 And _
+                   InStr(1, txtContent, "Заказчик:", vbTextCompare) = 0 And _
+                   InStr(1, txtContent, "Материал:", vbTextCompare) = 0 Then
 
                     cleanText = Replace(txtContent, vbCrLf, " ")
                     cleanText = Replace(cleanText, vbCr, " ")
@@ -284,16 +284,16 @@ Private Function BuildOrderText(ByVal fileKey As String, ByRef outText As String
                         If matchedMaterial <> "" Then
                             calcResult = ProcessMaterialOutput(matchedMaterial, detW, detH)
 
-                            ' äåòàëü íå ïîìåùàåòñÿ íè â îäèí ôîðìàò ëèñòà
+                            ' деталь не помещается ни в один формат листа
                             If Left(calcResult, 6) = "ERROR:" Then
                                 If detW <= detH Then
                                     minDetSize = detW & "x" & detH
                                 Else
                                     minDetSize = detH & "x" & detW
                                 End If
-                                msgText = "Âíèìàíèå! Äåòàëü èç ìàòåðèàëà '" & matchedMaterial & "' ðàçìåðîì " & minDetSize & " ìì " & _
-                                          "íå ïîìåùàåòñÿ íè â îäèí ñòàíäàðòíûé ôîðìàò ëèñòà." & vbCrLf & vbCrLf & "Âñ¸ ðàâíî ïðîäîëæèòü?"
-                                If MsgBox(msgText, vbYesNo + vbExclamation, "Ïðåâûøåíèå ôîðìàòà ëèñòà") = vbNo Then
+                                msgText = "Внимание! Деталь из материала '" & matchedMaterial & "' размером " & minDetSize & " мм " & _
+                                          "не помещается ни в один стандартный формат листа." & vbCrLf & vbCrLf & "Всё равно продолжить?"
+                                If MsgBox(msgText, vbYesNo + vbExclamation, "Превышение формата листа") = vbNo Then
                                     cancelled = True
                                     BuildOrderText = False
                                     Exit Function
@@ -335,18 +335,18 @@ Private Function BuildOrderText(ByVal fileKey As String, ByRef outText As String
         materialsInfo = materialsInfo & keyStr & " - " & itemCounts(keyStr) & " " & itemTypes(keyStr) & vbCrLf
     Next k
 
-    outText = "Íîìåð çàêàçà: " & orderNumber & vbCrLf & _
-              "Çàêàç÷èê: " & customerName & vbCrLf & _
-              "Ìàòåðèàë: " & vbCrLf & materialsInfo
+    outText = "Номер заказа: " & orderNumber & vbCrLf & _
+              "Заказчик: " & customerName & vbCrLf & _
+              "Материал: " & vbCrLf & materialsInfo
     BuildOrderText = True
 End Function
 
 Private Sub DrawOrderBlock(ByVal txt As String)
-    ' Áëîê "Ôèãóðíûé òåêñò" ñ çàÿâêîé â öåíòðå ñòðàíèöû (êàê ðàíüøå äåëàë GenerateArtisticOrderText)
+    ' Блок "Фигурный текст" с заявкой в центре страницы (как раньше делал GenerateArtisticOrderText)
     Dim doc As Document
     Dim art As Shape
     Set doc = ActiveDocument
-    doc.BeginCommandGroup "Áëîê ìàòåðèàëîâ çàêàçà"
+    doc.BeginCommandGroup "Блок материалов заказа"
     Set art = doc.ActivePage.ActiveLayer.CreateArtisticText(0, 0, txt)
     art.Name = "Order_Artistic_Text_Block"
     art.Text.FontProperties.Name = "Arial"
@@ -356,17 +356,17 @@ Private Sub DrawOrderBlock(ByVal txt As String)
 End Sub
 
 Private Function AcrylDefault(ByVal m As String) As String
-    ' Àêðèë áåç öâåòà = ìîëî÷íûé
+    ' Акрил без цвета = молочный
     Select Case m
-        Case "Àêðèë 3 ìì": m = "Àêðèë 3 ìì (ìîë.)"
-        Case "Àêðèë 5 ìì": m = "Àêðèë 5 ìì (ìîë.)"
-        Case "Àêðèë 8 ìì": m = "Àêðèë 8 ìì (ìîë.)"
-        Case "Àêðèë 10 ìì": m = "Àêðèë 10 ìì (ìîë.)"
+        Case "Акрил 3 мм": m = "Акрил 3 мм (мол.)"
+        Case "Акрил 5 мм": m = "Акрил 5 мм (мол.)"
+        Case "Акрил 8 мм": m = "Акрил 8 мм (мол.)"
+        Case "Акрил 10 мм": m = "Акрил 10 мм (мол.)"
     End Select
     AcrylDefault = m
 End Function
 
-' --- Ïîäáîð ëèñòà: ìåíüøèé èç ïîäõîäÿùèõ; äåòàëü >= 75% ïëîùàäè ëèñòà = öåëûé ëèñò (ñ ðàçìåðîì äåòàëè â ñêîáêàõ) ---
+' --- Подбор листа: меньший из подходящих; деталь >= 75% площади листа = целый лист (с размером детали в скобках) ---
 Private Function ProcessMaterialOutput(matName As String, dW As Double, dH As Double) As String
     Dim itemMin As Double, itemMax As Double
     Dim sheets As Variant
@@ -385,7 +385,7 @@ Private Function ProcessMaterialOutput(matName As String, dW As Double, dH As Do
         itemMin = dH: itemMax = dW
     End If
 
-    ' Áàçà ñòàíäàðòíûõ ëèñòîâ (ìåíüøàÿ ñòîðîíà, áîëüøàÿ ñòîðîíà)
+    ' База стандартных листов (меньшая сторона, большая сторона)
     sheets = Array( _
         Array(1220, 2440), Array(2050, 3050), Array(1500, 2440), _
         Array(1500, 4000), Array(1220, 4000), Array(1500, 5000), _
@@ -396,29 +396,29 @@ Private Function ProcessMaterialOutput(matName As String, dW As Double, dH As Do
     For i = LBound(sheets) To UBound(sheets)
         sMin = sheets(i)(0): sMax = sheets(i)(1)
         isFit = False
-        If InStr(1, matName, "ÏÝÒ", vbTextCompare) > 0 Then
+        If InStr(1, matName, "ПЭТ", vbTextCompare) > 0 Then
             If sMin = 1250 And sMax = 2050 Then isFit = True
         Else
-            If InStr(1, matName, "ÀÊÏ", vbTextCompare) > 0 And (sMin = 1220 And sMax = 2440 Or sMin = 1500 And sMax = 4000 Or sMin = 1220 And sMax = 4000 Or sMin = 1500 And sMax = 5000) Then isFit = True
-            If InStr(1, matName, "Àêðèë", vbTextCompare) > 0 And (sMin = 1220 And sMax = 2440 Or sMin = 2050 And sMax = 3050) Then isFit = True
-            If InStr(1, matName, "ÏÂÕ", vbTextCompare) > 0 And (sMin = 1220 And sMax = 2440 Or sMin = 2050 And sMax = 3050) Then isFit = True
-            If InStr(1, matName, "Ôàíåðà", vbTextCompare) > 0 And (sMin = 1220 And sMax = 2440 Or sMin = 1500 And sMax = 2440 Or sMin = 1500 And sMax = 1500) Then isFit = True
-            If InStr(1, matName, "Ïîëèê-íàò", vbTextCompare) > 0 And (sMin = 2050 And sMax = 3050) Then isFit = True
-            If InStr(1, matName, "ÀÁÑ", vbTextCompare) > 0 And (sMin = 600 And sMax = 1200 Or sMin = 615 And sMax = 1240 Or sMin = 900 And sMax = 1220) Then isFit = True
-            If InStr(1, matName, "ÄÑÏ", vbTextCompare) > 0 And (sMin = 2070 And sMax = 2750) Then isFit = True
+            If InStr(1, matName, "АКП", vbTextCompare) > 0 And (sMin = 1220 And sMax = 2440 Or sMin = 1500 And sMax = 4000 Or sMin = 1220 And sMax = 4000 Or sMin = 1500 And sMax = 5000) Then isFit = True
+            If InStr(1, matName, "Акрил", vbTextCompare) > 0 And (sMin = 1220 And sMax = 2440 Or sMin = 2050 And sMax = 3050) Then isFit = True
+            If InStr(1, matName, "ПВХ", vbTextCompare) > 0 And (sMin = 1220 And sMax = 2440 Or sMin = 2050 And sMax = 3050) Then isFit = True
+            If InStr(1, matName, "Фанера", vbTextCompare) > 0 And (sMin = 1220 And sMax = 2440 Or sMin = 1500 And sMax = 2440 Or sMin = 1500 And sMax = 1500) Then isFit = True
+            If InStr(1, matName, "Полик-нат", vbTextCompare) > 0 And (sMin = 2050 And sMax = 3050) Then isFit = True
+            If InStr(1, matName, "АБС", vbTextCompare) > 0 And (sMin = 600 And sMax = 1200 Or sMin = 615 And sMax = 1240 Or sMin = 900 And sMax = 1220) Then isFit = True
+            If InStr(1, matName, "ДСП", vbTextCompare) > 0 And (sMin = 2070 And sMax = 2750) Then isFit = True
         End If
-        ' ìàòåðèàë áåç ñâîåé òàáëèöû ëèñòîâ - ïîäõîäèò ëþáîé ëèñò
-        If isFit = False And InStr(1, matName, "ÏÝÒ", vbTextCompare) = 0 And InStr(1, matName, "ÀÊÏ", vbTextCompare) = 0 And _
-           InStr(1, matName, "Àêðèë", vbTextCompare) = 0 And InStr(1, matName, "ÏÂÕ", vbTextCompare) = 0 And _
-           InStr(1, matName, "Ôàíåðà", vbTextCompare) = 0 And InStr(1, matName, "Ïîëèê-íàò", vbTextCompare) = 0 And _
-           InStr(1, matName, "ÀÁÑ", vbTextCompare) = 0 And InStr(1, matName, "ÄÑÏ", vbTextCompare) = 0 Then
+        ' материал без своей таблицы листов - подходит любой лист
+        If isFit = False And InStr(1, matName, "ПЭТ", vbTextCompare) = 0 And InStr(1, matName, "АКП", vbTextCompare) = 0 And _
+           InStr(1, matName, "Акрил", vbTextCompare) = 0 And InStr(1, matName, "ПВХ", vbTextCompare) = 0 And _
+           InStr(1, matName, "Фанера", vbTextCompare) = 0 And InStr(1, matName, "Полик-нат", vbTextCompare) = 0 And _
+           InStr(1, matName, "АБС", vbTextCompare) = 0 And InStr(1, matName, "ДСП", vbTextCompare) = 0 Then
             isFit = True
         End If
 
         If isFit Then
             If itemMin <= sMin And itemMax <= sMax Then
                 currentArea = sMax * sMin
-                If i = 0 And InStr(1, matName, "ÏÝÒ", vbTextCompare) = 0 Then
+                If i = 0 And InStr(1, matName, "ПЭТ", vbTextCompare) = 0 Then
                     bestW = sMax: bestH = sMin
                     Exit For
                 ElseIf currentArea < minSheetArea Then
@@ -429,9 +429,9 @@ Private Function ProcessMaterialOutput(matName As String, dW As Double, dH As Do
         End If
     Next i
 
-    nativeSizeStr = CStr(CLng(itemMin)) & "x" & CStr(CLng(itemMax)) & " ìì"
+    nativeSizeStr = CStr(CLng(itemMin)) & "x" & CStr(CLng(itemMax)) & " мм"
     If bestW = 0 Then
-        ProcessMaterialOutput = "ERROR:" & nativeSizeStr & "|øò"
+        ProcessMaterialOutput = "ERROR:" & nativeSizeStr & "|шт"
         Exit Function
     End If
 
@@ -439,39 +439,39 @@ Private Function ProcessMaterialOutput(matName As String, dW As Double, dH As Do
     sheetArea = bestW * bestH
     ratio = itemArea / sheetArea
     If ratio >= 0.75 Then
-        ProcessMaterialOutput = CStr(CLng(bestH)) & "õ" & CStr(CLng(bestW)) & " ìì (" & CStr(CLng(itemMin)) & "õ" & CStr(CLng(itemMax)) & ")|ëèñòà"
+        ProcessMaterialOutput = CStr(CLng(bestH)) & "х" & CStr(CLng(bestW)) & " мм (" & CStr(CLng(itemMin)) & "х" & CStr(CLng(itemMax)) & ")|листа"
     Else
-        ProcessMaterialOutput = nativeSizeStr & "|øò"
+        ProcessMaterialOutput = nativeSizeStr & "|шт"
     End If
 End Function
 
 ' ============================================================
-'  ÑÏÈÑÎÊ ÌÀÒÅÐÈÀËÎÂ (îäíî ìåñòî äëÿ âñåãî ìîäóëÿ)
+'  СПИСОК МАТЕРИАЛОВ (одно место для всего модуля)
 ' ============================================================
 
 Private Function ComplexMaterials() As Variant
     ComplexMaterials = Array( _
-        "ÏÂÕ 3 ìì (÷¸ð.)", "ÏÂÕ 5 ìì (÷¸ð.)", "ÀÊÏ 3 ìì (èñê.ñåð.)", _
-        "Àêðèë 2 ìì (ìîë.)", "Àêðèë 2 ìì (ïðî.)", "Àêðèë 3 ìì (ìîë.)", "Àêðèë 3 ìì (ïðî.)", _
-        "Àêðèë 5 ìì (ìîë.)", "Àêðèë 5 ìì (ïðî.)", "Àêðèë 8 ìì (ïðî.)", "Àêðèë 8 ìì (ìîë.)", _
-        "Àêðèë 10 ìì (ìîë.)", "Àêðèë 10 ìì (ïðî.)", "Àêðèë 3 ìì (ãîë.)", _
-        "Àêðèë 3 ìì (æ¸ë.)", "Àêðèë 3 ìì (çåë.)", "Àêðèë 3 ìì (êðà.)", "Àêðèë 3 ìì (îðà.)", _
-        "Àêðèë 3 ìì (ðîç.)", "Àêðèë 3 ìì (ñèí.)", "Àêðèë 3 ìì (çåð.)", "Àêðèë 3 ìì (÷¸ð.)", _
-        "Àêðèë 5 ìì (÷¸ð.)", "ÀÊÏ 3 ìì (äåð.)", "ÀÊÏ 3 ìì (çîë.)", "ÀÊÏ 3 ìì (êîð.)", _
-        "ÀÊÏ 3 ìì (êðà.)", "ÀÊÏ 3 ìì (ñåð.)", "ÀÊÏ 3 ìì (ñåðû.)", "ÀÊÏ 3 ìì (÷¸ð.)", _
-        "ÀÁÑ 1 ìì (çåð.)", "ÀÁÑ 1 ìì (çîë.)", "ÀÁÑ 1 ìì (áðîí.)", _
-        "ÀÁÑ 1 ìì (ñåðå.)", "ÀÁÑ 1 ìì (ö.çîë.)", "ÀÁÑ 1 ìì (ö.ñåð.)")
+        "ПВХ 3 мм (чёр.)", "ПВХ 5 мм (чёр.)", "АКП 3 мм (иск.сер.)", _
+        "Акрил 2 мм (мол.)", "Акрил 2 мм (про.)", "Акрил 3 мм (мол.)", "Акрил 3 мм (про.)", _
+        "Акрил 5 мм (мол.)", "Акрил 5 мм (про.)", "Акрил 8 мм (про.)", "Акрил 8 мм (мол.)", _
+        "Акрил 10 мм (мол.)", "Акрил 10 мм (про.)", "Акрил 3 мм (гол.)", _
+        "Акрил 3 мм (жёл.)", "Акрил 3 мм (зел.)", "Акрил 3 мм (кра.)", "Акрил 3 мм (ора.)", _
+        "Акрил 3 мм (роз.)", "Акрил 3 мм (син.)", "Акрил 3 мм (зер.)", "Акрил 3 мм (чёр.)", _
+        "Акрил 5 мм (чёр.)", "АКП 3 мм (дер.)", "АКП 3 мм (зол.)", "АКП 3 мм (кор.)", _
+        "АКП 3 мм (кра.)", "АКП 3 мм (сер.)", "АКП 3 мм (серы.)", "АКП 3 мм (чёр.)", _
+        "АБС 1 мм (зер.)", "АБС 1 мм (зол.)", "АБС 1 мм (брон.)", _
+        "АБС 1 мм (сере.)", "АБС 1 мм (ц.зол.)", "АБС 1 мм (ц.сер.)")
 End Function
 
 Private Function SimpleMaterials() As Variant
     SimpleMaterials = Array( _
-        "Ïîëèê-íàò 3 ìì", "Ïîëèê-íàò 4 ìì", "Ïîëèê-íàò 5 ìì", "Ïîëèê-íàò 6 ìì", _
-        "ÏÝÒ 0,3 ìì", "ÏÝÒ 0,7 ìì", "ÏÝÒ 1 ìì", "ÏÝÒ 2 ìì", "ÏÝÒ 3 ìì", _
-        "Ôàíåðà 3 ìì", "Ôàíåðà 4 ìì", "Ôàíåðà 6 ìì", "Ôàíåðà 10 ìì", _
-        "ÌÄÔ 8 ìì", "ÌÄÔ 10 ìì", "ÌÄÔ 16 ìì", "ÌÄÔ 25 ìì", "ÌÄÔ 50 ìì", "ÄÑÏ 16 ìì", _
-        "ÏÂÕ 1 ìì", "ÏÂÕ 2 ìì", "ÏÂÕ 3 ìì", "ÏÂÕ 5 ìì", "ÏÂÕ 8 ìì", "ÏÂÕ 10 ìì", _
-        "Àêðèë 3 ìì", "Àêðèë 5 ìì", "Àêðèë 8 ìì", "Àêðèë 10 ìì", _
-        "ÀÊÏ 3 ìì", "ÀÊÏ 4 ìì", "ÀÁÑ 1 ìì", "Àëëþìèíèé", "Æåñòü")
+        "Полик-нат 3 мм", "Полик-нат 4 мм", "Полик-нат 5 мм", "Полик-нат 6 мм", _
+        "ПЭТ 0,3 мм", "ПЭТ 0,7 мм", "ПЭТ 1 мм", "ПЭТ 2 мм", "ПЭТ 3 мм", _
+        "Фанера 3 мм", "Фанера 4 мм", "Фанера 6 мм", "Фанера 10 мм", _
+        "МДФ 8 мм", "МДФ 10 мм", "МДФ 16 мм", "МДФ 25 мм", "МДФ 50 мм", "ДСП 16 мм", _
+        "ПВХ 1 мм", "ПВХ 2 мм", "ПВХ 3 мм", "ПВХ 5 мм", "ПВХ 8 мм", "ПВХ 10 мм", _
+        "Акрил 3 мм", "Акрил 5 мм", "Акрил 8 мм", "Акрил 10 мм", _
+        "АКП 3 мм", "АКП 4 мм", "АБС 1 мм", "Аллюминий", "Жесть")
 End Function
 
 Private Function IsKnownMaterial(ByVal m As String) As Boolean
@@ -494,11 +494,11 @@ Private Function IsKnownMaterial(ByVal m As String) As Boolean
 End Function
 
 ' ============================================================
-'  ÎÁËÀÊÎ
+'  ОБЛАКО
 ' ============================================================
 
 Private Function SendToCloud(material As String, detail As String, sheet As String, qty As String, note As String, category As String, cutLen As String, detLabel As String, isBrak As Boolean) As String
-    ' Êëàä¸ò äàííûå ðàñõîäà â ñòðîêó "<êîä>::inbox". Âîçâðàùàåò "" ïðè óñïåõå èëè òåêñò îøèáêè.
+    ' Кладёт данные расхода в строку "<код>::inbox". Возвращает "" при успехе или текст ошибки.
     Dim stamp As String, payload As String
 
     stamp = NowStamp()
@@ -519,104 +519,35 @@ Private Function SendToCloud(material As String, detail As String, sheet As Stri
     SendToCloud = PostRow(ACCESS_CODE & "::inbox", payload, stamp)
 End Function
 
-Private Function QueueCommand(ByVal payloadJson As String) As String
-    On Error GoTo EH
-
-    Dim fso As Object
-    Dim shell As Object
-    Dim tempPath As String
-    Dim psPath As String
-    Dim logPath As String
-    Dim ts As Object
-    Dim ps As String
-    Dim cmd As String
-
-    Set fso = CreateObject("Scripting.FileSystemObject")
-    Set shell = CreateObject("WScript.Shell")
-
-    tempPath = fso.BuildPath( _
-        fso.GetSpecialFolder(2).Path, _
-        "materials_queue_test.json")
-
-    Set ts = fso.CreateTextFile(tempPath, True, False)
-    ts.Write payloadJson
-    ts.Close
-
-    psPath = fso.BuildPath( _
-        fso.GetSpecialFolder(2).Path, _
-        "materials_queue_test.ps1")
-
-    logPath = fso.BuildPath( _
-        fso.GetSpecialFolder(2).Path, _
-        "materials_queue_test.log")
-
-    ps = ""
-    ps = ps & "$ErrorActionPreference='Stop'" & vbCrLf
-    ps = ps & "$url='" & SB_URL & "/rest/v1/command_queue'" & vbCrLf
-    ps = ps & "$key='" & SB_KEY & "'" & vbCrLf
-    ps = ps & "$body=Get-Content -Raw -LiteralPath '" & Replace(tempPath, "'", "''") & "'" & vbCrLf
-    ps = ps & "$headers=@{'apikey'=$key;'Authorization'=('Bearer '+$key);'Content-Type'='application/json';'Prefer'='return=minimal'}" & vbCrLf
-    ps = ps & "try {" & vbCrLf
-    ps = ps & "  Invoke-RestMethod -Uri $url -Method Post -Headers $headers -Body $body | Out-Null" & vbCrLf
-    ps = ps & "  'OK' | Out-File -FilePath '" & Replace(logPath, "'", "''") & "' -Encoding utf8" & vbCrLf
-    ps = ps & "} catch {" & vbCrLf
-    ps = ps & "  $_ | Out-File -FilePath '" & Replace(logPath, "'", "''") & "' -Encoding utf8" & vbCrLf
-    ps = ps & "}" & vbCrLf
-
-    Set ts = fso.CreateTextFile(psPath, True, False)
-    ts.Write ps
-    ts.Close
-
-    cmd = "powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File " & _
-          """" & psPath & """"
-
-    shell.Run cmd, 0, False
-
-    QueueCommand = ""
-    Exit Function
-
-EH:
-    QueueCommand = "Ошибка очереди: " & Err.Description
-End Function
-
-EH:
-    QueueCommand = "Ошибка очереди: " & Err.Description
-End Function
-
 Private Function SendPlanToCloud(orderKey As String, planText As String, ByRef msgId As String) As String
-    Dim stamp As String
-    Dim payload As String
+    ' Заявка для раздела ПЛАН (строка "<код>::plan"). msgId - номер сообщения, по нему ждём ответ приложения.
+    Dim stamp As String, payload As String
 
     stamp = NowStamp()
     msgId = NewUid()
+    payload = "{""id"":""" & msgId & """," & _
+              """t"":""" & stamp & """," & _
+              """order"":""" & JsonStr(orderKey) & """," & _
+              """text"":""" & JsonStr(planText) & """}"
 
-    payload = "{""command_id"":""" & JsonStr(msgId) & """," & _
-              """device_id"":""" & JsonStr(Environ$("COMPUTERNAME")) & """," & _
-              """action"":""sendOrder""," & _
-              """order_key"":""" & JsonStr(orderKey) & """," & _
-              """payload"":{""order"":""" & JsonStr(orderKey) & """," & _
-              """text"":""" & JsonStr(planText) & """}}"
-
-    SendPlanToCloud = QueueCommand(payload)
+    SendPlanToCloud = PostRow(ACCESS_CODE & "::plan", payload, stamp)
 End Function
 
 Private Function SendCommandToCloud(action As String, orderKey As String) As String
-    Dim msgId As String
-    Dim payload As String
+    ' Команда для приложения (строка "<код>::cmd"), например closeOrder.
+    Dim stamp As String, payload As String
 
-    msgId = NewUid()
-
-    payload = "{""command_id"":""" & JsonStr(msgId) & """," & _
-              """device_id"":""" & JsonStr(Environ$("COMPUTERNAME")) & """," & _
+    stamp = NowStamp()
+    payload = "{""id"":""" & NewUid() & """," & _
+              """t"":""" & stamp & """," & _
               """action"":""" & JsonStr(action) & """," & _
-              """order_key"":""" & JsonStr(orderKey) & """," & _
-              """payload"":{""order"":""" & JsonStr(orderKey) & """}}"
+              """order"":""" & JsonStr(orderKey) & """}"
 
-    SendCommandToCloud = QueueCommand(payload)
+    SendCommandToCloud = PostRow(ACCESS_CODE & "::cmd", payload, stamp)
 End Function
 
 Private Function PostRow(rowId As String, payloadJson As String, stamp As String) As String
-    ' Çàïèñûâàåò (èëè îáíîâëÿåò) ñòðîêó òàáëèöû material_data. Âîçâðàùàåò "" ïðè óñïåõå èëè òåêñò îøèáêè.
+    ' Записывает (или обновляет) строку таблицы material_data. Возвращает "" при успехе или текст ошибки.
     On Error GoTo EH
 
     Dim http As Object
@@ -641,7 +572,7 @@ Private Function PostRow(rowId As String, payloadJson As String, stamp As String
     Exit Function
 
 EH:
-    PostRow = "íåò ñâÿçè ñ îáëàêîì (" & Err.description & ")"
+    PostRow = "нет связи с облаком (" & Err.description & ")"
 End Function
 
 Private Function HttpGet(url As String) As String
@@ -660,7 +591,7 @@ EH:
 End Function
 
 Private Function WaitReply(ByVal msgId As String) As String
-    ' Æä¸ò îòâåò ïðèëîæåíèÿ (ñòðîêà "<êîä>::reply") ñ òåì æå íîìåðîì ñîîáùåíèÿ; âîçâðàùàåò òåêñò èëè ""
+    ' Ждёт ответ приложения (строка "<код>::reply") с тем же номером сообщения; возвращает текст или ""
     Dim i As Long
     Dim resp As String
     For i = 1 To REPLY_WAIT_SEC
@@ -675,7 +606,7 @@ Private Function WaitReply(ByVal msgId As String) As String
 End Function
 
 Private Function JsonGetString(ByVal json As String, ByVal key As String) As String
-    ' Çíà÷åíèå ñòðîêîâîãî ïîëÿ èç JSON-îòâåòà (ñ ðàçáîðîì \n, \" è \uXXXX)
+    ' Значение строкового поля из JSON-ответа (с разбором \n, \" и \uXXXX)
     Dim p As Long, i As Long
     Dim c As String, res As String, hexv As String
     p = InStr(json, """" & key & """:""")
@@ -706,7 +637,7 @@ Private Function JsonGetString(ByVal json As String, ByVal key As String) As Str
 End Function
 
 Private Function NowStamp() As String
-    NowStamp = Format(Now, "yyyy-mm-dd") & "T" & Format(Now, "hh:nn:ss")   ' ìåñòíîå âðåìÿ ýòîãî êîìïüþòåðà
+    NowStamp = Format(Now, "yyyy-mm-dd") & "T" & Format(Now, "hh:nn:ss")   ' местное время этого компьютера
 End Function
 
 Private Function NewUid() As String
@@ -714,7 +645,7 @@ Private Function NewUid() As String
 End Function
 
 Private Sub LaunchChromeApp()
-    ' Âûâîäèò óñòàíîâëåííîå ïðèëîæåíèå Chrome íà ïåðåäíèé ïëàí (åñëè óêàçàí CHROME_APP_ID)
+    ' Выводит установленное приложение Chrome на передний план (если указан CHROME_APP_ID)
     If CHROME_APP_ID = "" Then Exit Sub
     On Error Resume Next
 
@@ -739,7 +670,7 @@ Private Sub LaunchChromeApp()
 End Sub
 
 Private Sub OpenInBrowser(material As String, detail As String, sheet As String, qty As String, note As String)
-    ' Çàïàñíîé âàðèàíò: îòêðûòü ïðèëîæåíèå â áðàóçåðå ñî ññûëêîé, â êîòîðîé çàøèòû äàííûå
+    ' Запасной вариант: открыть приложение в браузере со ссылкой, в которой зашиты данные
     Dim url As String
     url = APP_URL & "?add=expense" & _
           "&mat=" & UrlEncodeUtf8(material) & _
@@ -748,12 +679,12 @@ Private Sub OpenInBrowser(material As String, detail As String, sheet As String,
     If sheet <> "" Then url = url & "&sheet=" & UrlEncodeUtf8(sheet)
     If note <> "" Then url = url & "&note=" & UrlEncodeUtf8(note) & "&order=" & UrlEncodeUtf8(note)
     If ShellExecute(0, "open", url, vbNullString, vbNullString, 1) <= 32 Then
-        MsgBox "Íå óäàëîñü îòêðûòü ïðèëîæåíèå ïî àäðåñó:" & vbCrLf & APP_URL, vbCritical
+        MsgBox "Не удалось открыть приложение по адресу:" & vbCrLf & APP_URL, vbCritical
     End If
 End Sub
 
 Private Function OrderKeyFromPath(ByVal filePath As String) As String
-    ' Èìÿ ôàéëà èç ïóòè áåç ðàñøèðåíèÿ: Îêòÿáðü 2026\14.10.2026\9-10-53_ÖÇÍ Îõîòñê_Ïîñòåðû.cdr -> 9-10-53_ÖÇÍ Îõîòñê_Ïîñòåðû
+    ' Имя файла из пути без расширения: Октябрь 2026\14.10.2026\9-10-53_ЦЗН Охотск_Постеры.cdr -> 9-10-53_ЦЗН Охотск_Постеры
     Dim p As Long
     filePath = Trim(filePath)
     If filePath = "" Then Exit Function
@@ -766,7 +697,7 @@ Private Function OrderKeyFromPath(ByVal filePath As String) As String
 End Function
 
 Private Function ParseTextDataApp(ByVal textContent As String, ByRef parts() As String, ByRef filePath As String) As Boolean
-    ' Òåêñò äåëèòñÿ ïî "_", ïîñëå 8-ãî ïîä÷¸ðêèâàíèÿ èä¸ò ïóòü ê ôàéëó
+    ' Текст делится по "_", после 8-го подчёркивания идёт путь к файлу
     Dim underscoreCount As Integer
     Dim i As Long
     Dim cutPos As Long
@@ -798,7 +729,7 @@ Private Function ParseTextDataApp(ByVal textContent As String, ByRef parts() As 
 End Function
 
 Private Function JsonStr(ByVal s As String) As String
-    ' Ñòðîêà äëÿ JSON: êèðèëëèöà è ïðî÷åå íå-ASCII çàïèñûâàåòñÿ êàê \uXXXX (áåç ïðîáëåì ñ êîäèðîâêîé)
+    ' Строка для JSON: кириллица и прочее не-ASCII записывается как \uXXXX (без проблем с кодировкой)
     Dim i As Long
     Dim c As Long
     Dim result As String
@@ -822,7 +753,7 @@ Private Function JsonStr(ByVal s As String) As String
 End Function
 
 Private Function UrlEncodeUtf8(ByVal s As String) As String
-    ' Êîäèðîâàíèå â %XX (UTF-8)
+    ' Кодирование в %XX (UTF-8)
     Dim i As Long
     Dim c As Long
     Dim result As String
@@ -848,10 +779,10 @@ Private Function UrlEncodeUtf8(ByVal s As String) As String
 End Function
 
 ' ============================================================
-'  ÏÐÎÂÅÐÊÀ ÏÎÄÏÈÑÈ ÄÅÒÀËÈ
+'  ПРОВЕРКА ПОДПИСИ ДЕТАЛИ
 ' ============================================================
 
-' Âîçâðàùàåò "" åñëè âñ¸ âåðíî, èíà÷å - ïîíÿòíîå îïèñàíèå îøèáêè. key = èìÿ ôàéëà (çàêàç)
+' Возвращает "" если всё верно, иначе - понятное описание ошибки. key = имя файла (заказ)
 Private Function ValidateLabel(ByVal t As String, ByRef key As String) As String
     Dim n As Long
     Dim i As Long
@@ -871,76 +802,76 @@ Private Function ValidateLabel(ByVal t As String, ByRef key As String) As String
         End If
     Next i
     If n < 8 Then
-        ValidateLabel = "Â òåêñòå òîëüêî " & n & " ñèìâîëîâ ""_"", à íóæíî íå ìåíüøå 8 (ïîñëå äëèíû ðåçà èä¸ò ïóòü ê ôàéëó)."
+        ValidateLabel = "В тексте только " & n & " символов ""_"", а нужно не меньше 8 (после длины реза идёт путь к файлу)."
         Exit Function
     End If
 
     arr = Split(Left(t, cutPos - 1), "_")
     If UBound(arr) < 7 Then
-        ValidateLabel = "Íå óäàëîñü ðàçäåëèòü ïîäïèñü íà ÷àñòè."
+        ValidateLabel = "Не удалось разделить подпись на части."
         Exit Function
     End If
 
     Set re = CreateObject("VBScript.RegExp")
     re.IgnoreCase = True
 
-    ' 1. Íîìåð çàêàçà
+    ' 1. Номер заказа
     re.Pattern = "^\d{1,2}-\d{2}-\d{1,4}$"
     If Not re.Test(Trim(arr(0))) Then
-        ValidateLabel = "1-ÿ ÷àñòü (íîìåð çàêàçà) äîëæíà áûòü âèäà 9-10-53, à çäåñü: """ & Trim(arr(0)) & """."
+        ValidateLabel = "1-я часть (номер заказа) должна быть вида 9-10-53, а здесь: """ & Trim(arr(0)) & """."
         Exit Function
     End If
-    ' 2. Çàêàç÷èê, 3. ×òî èìåííî
+    ' 2. Заказчик, 3. Что именно
     If Trim(arr(1)) = "" Then
-        ValidateLabel = "2-ÿ ÷àñòü (çàêàç÷èê) ïóñòàÿ."
+        ValidateLabel = "2-я часть (заказчик) пустая."
         Exit Function
     End If
     If Trim(arr(2)) = "" Then
-        ValidateLabel = "3-ÿ ÷àñòü (÷òî èìåííî) ïóñòàÿ."
+        ValidateLabel = "3-я часть (что именно) пустая."
         Exit Function
     End If
-    ' 4. Ìàòåðèàë
+    ' 4. Материал
     m = NormSpaces(CStr(arr(3)))
     If Not IsKnownMaterial(m) Then
-        ValidateLabel = "4-ÿ ÷àñòü (ìàòåðèàë) """ & m & """ íå íàéäåíà â ñïèñêå ìàòåðèàëîâ." & vbCrLf & _
-                        "Ïðîâåðüòå íàçâàíèå (íàïðèìåð, ""ÏÂÕ 3 ìì"" èëè ""Àêðèë 3 ìì (ìîë.)"")."
+        ValidateLabel = "4-я часть (материал) """ & m & """ не найдена в списке материалов." & vbCrLf & _
+                        "Проверьте название (например, ""ПВХ 3 мм"" или ""Акрил 3 мм (мол.)"")."
         Exit Function
     End If
-    ' 5. Ðàçìåð äåòàëè (îáÿçàòåëåí)
-    re.Pattern = "^(\d{2,5})\s*[xõXÕ\xD7\*]\s*(\d{2,5})$"
+    ' 5. Размер детали (обязателен)
+    re.Pattern = "^(\d{2,5})\s*[xхXХ\xD7\*]\s*(\d{2,5})$"
     If Not re.Test(Trim(arr(4))) Then
-        ValidateLabel = "5-ÿ ÷àñòü (ðàçìåð äåòàëè) äîëæíà áûòü âèäà 1194õ2285, à çäåñü: """ & Trim(arr(4)) & """."
+        ValidateLabel = "5-я часть (размер детали) должна быть вида 1194х2285, а здесь: """ & Trim(arr(4)) & """."
         Exit Function
     End If
-    ' 6. Ðàçìåð ëèñòà (ìîæíî ïóñòî)
+    ' 6. Размер листа (можно пусто)
     If Trim(arr(5)) <> "" Then
         If Not re.Test(Trim(arr(5))) Then
-            ValidateLabel = "6-ÿ ÷àñòü (ðàçìåð ëèñòà) äîëæíà áûòü ïóñòîé èëè âèäà 1220õ2440, à çäåñü: """ & Trim(arr(5)) & """."
+            ValidateLabel = "6-я часть (размер листа) должна быть пустой или вида 1220х2440, а здесь: """ & Trim(arr(5)) & """."
             Exit Function
         End If
     End If
-    ' 7. Êîëè÷åñòâî ëèñòîâ (ìîæíî ïóñòî)
+    ' 7. Количество листов (можно пусто)
     If Trim(arr(6)) <> "" Then
         re.Pattern = "^\d{1,3}$"
         If Not re.Test(Trim(arr(6))) Then
-            ValidateLabel = "7-ÿ ÷àñòü (êîë-âî ëèñòîâ) äîëæíà áûòü ïóñòîé èëè öåëûì ÷èñëîì, à çäåñü: """ & Trim(arr(6)) & """."
+            ValidateLabel = "7-я часть (кол-во листов) должна быть пустой или целым числом, а здесь: """ & Trim(arr(6)) & """."
             Exit Function
         End If
         If CLng(Trim(arr(6))) < 1 Then
-            ValidateLabel = "7-ÿ ÷àñòü (êîë-âî ëèñòîâ) äîëæíà áûòü íå ìåíüøå 1."
+            ValidateLabel = "7-я часть (кол-во листов) должна быть не меньше 1."
             Exit Function
         End If
     End If
 
-    ' 8. Äëèíà ðåçà (ìîæíî ïóñòî, ÷èñëî â ìì)
+    ' 8. Длина реза (можно пусто, число в мм)
     If Trim(arr(7)) <> "" Then
         If Not IsNumeric(Trim(arr(7))) Then
-            ValidateLabel = "8-ÿ ÷àñòü (äëèíà ðåçà) äîëæíà áûòü ïóñòîé èëè ÷èñëîì â ìì, à çäåñü: """ & Trim(arr(7)) & """."
+            ValidateLabel = "8-я часть (длина реза) должна быть пустой или числом в мм, а здесь: """ & Trim(arr(7)) & """."
             Exit Function
         End If
     End If
 
-    ' Êëþ÷ çàêàçà = èìÿ ôàéëà èç ïóòè â êîíöå ïîäïèñè (áåç ðàñøèðåíèÿ .cdr)
+    ' Ключ заказа = имя файла из пути в конце подписи (без расширения .cdr)
     Dim fileBase As String
     Dim p As Long
     fileBase = Trim(Mid(t, cutPos + 1))
@@ -951,11 +882,11 @@ Private Function ValidateLabel(ByVal t As String, ByRef key As String) As String
     If LCase(Right(fileBase, 4)) = ".cdr" Then fileBase = Left(fileBase, Len(fileBase) - 4)
     fileBase = Trim(fileBase)
     If fileBase = "" Then
-        ValidateLabel = "Â êîíöå ïîäïèñè íå íàéäåí ïóòü ê ôàéëó (ïîñëå 8-ãî ""_"")."
+        ValidateLabel = "В конце подписи не найден путь к файлу (после 8-го ""_"")."
         Exit Function
     End If
     If LCase(Split(fileBase, "_")(0)) <> LCase(Trim(arr(0))) Then
-        ValidateLabel = "Íîìåð çàêàçà â ïîäïèñè (" & Trim(arr(0)) & ") íå ñîâïàäàåò ñ íîìåðîì â èìåíè ôàéëà (" & Split(fileBase, "_")(0) & ")."
+        ValidateLabel = "Номер заказа в подписи (" & Trim(arr(0)) & ") не совпадает с номером в имени файла (" & Split(fileBase, "_")(0) & ")."
         Exit Function
     End If
     key = fileBase
