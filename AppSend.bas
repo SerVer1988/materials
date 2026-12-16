@@ -65,7 +65,7 @@ Sub Ìåíþ()
         Case "1": ÎòêðûòüÇàêàç
         Case "2": ÇàêðûòüÇàêàç
         Case "3": ÁëîêÌàòåðèàëîâ
-    End Select
+    End Selectа
 End Sub
 
 ' 1) Çàøëè â ôàéë: âñå ìàòåðèàëû çàêàçà - â ïðèëîæåíèå ("íóæíî"), è îòâåò: êàêèå ëèñòû åñòü, êàêèõ íåò
@@ -520,30 +520,35 @@ Private Function SendToCloud(material As String, detail As String, sheet As Stri
 End Function
 
 Private Function SendPlanToCloud(orderKey As String, planText As String, ByRef msgId As String) As String
-    ' Çàÿâêà äëÿ ðàçäåëà ÏËÀÍ (ñòðîêà "<êîä>::plan"). msgId - íîìåð ñîîáùåíèÿ, ïî íåìó æä¸ì îòâåò ïðèëîæåíèÿ.
-    Dim stamp As String, payload As String
+    Dim stamp As String
+    Dim payload As String
 
     stamp = NowStamp()
     msgId = NewUid()
-    payload = "{""id"":""" & msgId & """," & _
-              """t"":""" & stamp & """," & _
-              """order"":""" & JsonStr(orderKey) & """," & _
-              """text"":""" & JsonStr(planText) & """}"
 
-    SendPlanToCloud = PostRow(ACCESS_CODE & "::plan", payload, stamp)
+    payload = "{""command_id"":""" & JsonStr(msgId) & """," & _
+              """device_id"":""" & JsonStr(Environ$("COMPUTERNAME")) & """," & _
+              """action"":""sendOrder""," & _
+              """order_key"":""" & JsonStr(orderKey) & """," & _
+              """payload"":{""order"":""" & JsonStr(orderKey) & """," & _
+              """text"":""" & JsonStr(planText) & """}}"
+
+    SendPlanToCloud = QueueCommand(payload)
 End Function
 
 Private Function SendCommandToCloud(action As String, orderKey As String) As String
-    ' Êîìàíäà äëÿ ïðèëîæåíèÿ (ñòðîêà "<êîä>::cmd"), íàïðèìåð closeOrder.
-    Dim stamp As String, payload As String
+    Dim msgId As String
+    Dim payload As String
 
-    stamp = NowStamp()
-    payload = "{""id"":""" & NewUid() & """," & _
-              """t"":""" & stamp & """," & _
+    msgId = NewUid()
+
+    payload = "{""command_id"":""" & JsonStr(msgId) & """," & _
+              """device_id"":""" & JsonStr(Environ$("COMPUTERNAME")) & """," & _
               """action"":""" & JsonStr(action) & """," & _
-              """order"":""" & JsonStr(orderKey) & """}"
+              """order_key"":""" & JsonStr(orderKey) & """," & _
+              """payload"":{""order"":""" & JsonStr(orderKey) & """}}"
 
-    SendCommandToCloud = PostRow(ACCESS_CODE & "::cmd", payload, stamp)
+    SendCommandToCloud = QueueCommand(payload)
 End Function
 
 Private Function PostRow(rowId As String, payloadJson As String, stamp As String) As String
