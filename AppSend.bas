@@ -526,6 +526,7 @@ Private Function QueueCommand(ByVal payloadJson As String) As String
     Dim shell As Object
     Dim tempPath As String
     Dim psPath As String
+    Dim logPath As String
     Dim ts As Object
     Dim ps As String
     Dim cmd As String
@@ -535,7 +536,7 @@ Private Function QueueCommand(ByVal payloadJson As String) As String
 
     tempPath = fso.BuildPath( _
         fso.GetSpecialFolder(2).Path, _
-        "materials_queue_" & NewUid() & ".json")
+        "materials_queue_test.json")
 
     Set ts = fso.CreateTextFile(tempPath, True, False)
     ts.Write payloadJson
@@ -543,7 +544,11 @@ Private Function QueueCommand(ByVal payloadJson As String) As String
 
     psPath = fso.BuildPath( _
         fso.GetSpecialFolder(2).Path, _
-        "materials_queue_" & NewUid() & ".ps1")
+        "materials_queue_test.ps1")
+
+    logPath = fso.BuildPath( _
+        fso.GetSpecialFolder(2).Path, _
+        "materials_queue_test.log")
 
     ps = ""
     ps = ps & "$ErrorActionPreference='Stop'" & vbCrLf
@@ -551,9 +556,12 @@ Private Function QueueCommand(ByVal payloadJson As String) As String
     ps = ps & "$key='" & SB_KEY & "'" & vbCrLf
     ps = ps & "$body=Get-Content -Raw -LiteralPath '" & Replace(tempPath, "'", "''") & "'" & vbCrLf
     ps = ps & "$headers=@{'apikey'=$key;'Authorization'=('Bearer '+$key);'Content-Type'='application/json';'Prefer'='return=minimal'}" & vbCrLf
-    ps = ps & "Invoke-RestMethod -Uri $url -Method Post -Headers $headers -Body $body | Out-Null" & vbCrLf
-    ps = ps & "Remove-Item -LiteralPath '" & Replace(tempPath, "'", "''") & "' -Force -ErrorAction SilentlyContinue" & vbCrLf
-    ps = ps & "Remove-Item -LiteralPath '" & Replace(psPath, "'", "''") & "' -Force -ErrorAction SilentlyContinue" & vbCrLf
+    ps = ps & "try {" & vbCrLf
+    ps = ps & "  Invoke-RestMethod -Uri $url -Method Post -Headers $headers -Body $body | Out-Null" & vbCrLf
+    ps = ps & "  'OK' | Out-File -FilePath '" & Replace(logPath, "'", "''") & "' -Encoding utf8" & vbCrLf
+    ps = ps & "} catch {" & vbCrLf
+    ps = ps & "  $_ | Out-File -FilePath '" & Replace(logPath, "'", "''") & "' -Encoding utf8" & vbCrLf
+    ps = ps & "}" & vbCrLf
 
     Set ts = fso.CreateTextFile(psPath, True, False)
     ts.Write ps
@@ -566,6 +574,10 @@ Private Function QueueCommand(ByVal payloadJson As String) As String
 
     QueueCommand = ""
     Exit Function
+
+EH:
+    QueueCommand = "Ошибка очереди: " & Err.Description
+End Function
 
 EH:
     QueueCommand = "Ошибка очереди: " & Err.Description
