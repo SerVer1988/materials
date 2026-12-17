@@ -135,7 +135,7 @@ const claim=await fetch(
 
 console.log('QUEUE DEBUG 2: claim завершён', claim.status);
 
-          if(!claim.ok){
+          if console.log('QUEUE DEBUG 3: проверяем claim');(!claim.ok){
 
             console.warn(
               'QUEUE: не удалось перевести запись в processing',
