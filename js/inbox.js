@@ -61,6 +61,8 @@ async function sbPostReply(id,order,text){
 }
 let inboxBusy=false;
 async function inboxPoll(){
+  console.log('QUEUE POLL START');
+  
   if(inboxBusy || !inboxEnabled() || !ACCESS_CODE) return;
   if(document.visibilityState!=='visible') return;
 
@@ -129,7 +131,6 @@ async function inboxPoll(){
             'ok'
           );
         }
-      }
     }
 
     // ─────────────────────────────────────────────
