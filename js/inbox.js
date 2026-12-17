@@ -110,24 +110,30 @@ const qr=await fetch(
 
           const q=queue[0];
 
-          console.log('QUEUE: берём заказ',q.id,q.order_key);
+         console.log('QUEUE: берём заказ',q.id,q.order_key);
+
+console.log('QUEUE DEBUG 1: перед claim');
+
+const claim=await fetch(
 
           // Забираем запись себе
-          const claim=await fetch(
-            `${SB_URL}/rest/v1/command_queue?id=eq.${q.id}&status=eq.pending`,
-            {
-              method:'PATCH',
-              headers:{
-                ...SB_HDR,
-                'Content-Type':'application/json',
-                'Prefer':'return=minimal'
-              },
-              body:JSON.stringify({
-                status:'processing',
-                attempts:(q.attempts||0)+1
-              })
-            }
-          );
+         const claim=await fetch(
+  `${SB_URL}/rest/v1/command_queue?id=eq.${q.id}&status=eq.pending`,
+  {
+    method:'PATCH',
+    headers:{
+      ...SB_HDR,
+      'Content-Type':'application/json',
+      'Prefer':'return=minimal'
+    },
+    body:JSON.stringify({
+      status:'processing',
+      attempts:(q.attempts||0)+1
+    })
+  }
+);
+
+console.log('QUEUE DEBUG 2: claim завершён', claim.status);
 
           if(!claim.ok){
 
@@ -140,7 +146,7 @@ const qr=await fetch(
           }else{
 
             try{
-
+console.log('QUEUE DEBUG 3: начинаем обработку заказа');
               const payload=q.payload||{};
 
               const order=String(
