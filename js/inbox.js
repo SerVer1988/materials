@@ -95,12 +95,12 @@ const r=await sbFetch(
   5000
 );
 
-      console.log('QUEUE: ответ',qr.status,qr.statusText);
+     console.log('QUEUE: ответ',r.status,r.statusText);
 
-      if(qr.ok){
+if(r.ok){
 
-        const queue=await qr.json();
-
+  const queue=await r.json();
+  
         console.log('QUEUE: найдено',queue.length);
 
         if(queue.length){
