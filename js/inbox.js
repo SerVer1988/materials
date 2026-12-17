@@ -114,7 +114,7 @@ const qr=await fetch(
 
 console.log('QUEUE DEBUG 1: перед claim');
 
-const claim=await fetch(
+const claim=await sbFetch(
   `${SB_URL}/rest/v1/command_queue?id=eq.${q.id}&status=eq.pending`,
   {
     method:'PATCH',
@@ -127,7 +127,8 @@ const claim=await fetch(
       status:'processing',
       attempts:(q.attempts||0)+1
     })
-  }
+  },
+  5000
 );
 
 console.log('QUEUE DEBUG 2: claim завершён', claim.status);
