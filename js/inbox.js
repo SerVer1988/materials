@@ -63,8 +63,16 @@ async function sbPostReply(id,order,text){
 let inboxBusy=false;
 
 async function inboxPoll(){
+
+  console.log(
+    'INBOX START:',
+    'busy=', inboxBusy,
+    'enabled=', inboxEnabled(),
+    'ACCESS_CODE=', ACCESS_CODE,
+    'visibility=', document.visibilityState
+  );
+
   if(inboxBusy || !inboxEnabled() || !ACCESS_CODE) return;
-  if(document.visibilityState!=='visible') return;
 
   inboxBusy=true;
 
