@@ -88,7 +88,7 @@ async function inboxPoll(){
       console.log('QUEUE: проверка очереди');
 
 const qr=await fetch(
-  `${SB_URL}/rest/v1/command_queue?status=eq.pending&action=eq.sendOrder&order=created_at.asc,id.asc&limit=1`,
+  `${SB_URL}/rest/v1/command_queue?select=id,action,status,order_key,created_at&order=id.asc&limit=10`,
   {
     headers:{
       'apikey':SB_KEY,
