@@ -62,7 +62,14 @@ async function sbPostReply(id,order,text){
 let inboxBusy=false;
 async function inboxPoll(){
   console.log('QUEUE POLL START');
-  
+  console.log('QUEUE CHECK:', {
+  enabled: inboxEnabled(),
+  access: ACCESS_CODE,
+  visible: document.visibilityState,
+  accessScreen: document.getElementById('access-screen'),
+  select: document.getElementById('out-pre'),
+  selectCount: document.getElementById('out-pre')?.options?.length
+});
   if(inboxBusy || !inboxEnabled() || !ACCESS_CODE) return;
   if(document.visibilityState!=='visible') return;
 
@@ -137,6 +144,7 @@ async function inboxPoll(){
     // ─────────────────────────────────────────────
     // 2. Очередь заказов CorelDRAW
     // ─────────────────────────────────────────────
+    console.log('QUEUE: отправляю запрос command_queue');
     const qr=await fetch(
       `${SB_URL}/rest/v1/command_queue?status=eq.pending&action=eq.sendOrder&order=created_at.asc,id.asc&limit=1`,
       {
@@ -146,7 +154,11 @@ async function inboxPoll(){
         }
       }
     );
+console.log('QUEUE: ответ Supabase:', qr.status, qr.statusText);
 
+if(!qr.ok){
+  console.log('QUEUE: ошибка:', await qr.text());
+}
     if(!qr.ok) return;
 
     const queue=await qr.json();
