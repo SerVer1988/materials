@@ -115,9 +115,6 @@ const qr=await fetch(
 console.log('QUEUE DEBUG 1: перед claim');
 
 const claim=await fetch(
-
-          // Забираем запись себе
-         const claim=await fetch(
   `${SB_URL}/rest/v1/command_queue?id=eq.${q.id}&status=eq.pending`,
   {
     method:'PATCH',
@@ -134,8 +131,9 @@ const claim=await fetch(
 );
 
 console.log('QUEUE DEBUG 2: claim завершён', claim.status);
-          console.log('QUEUE DEBUG 3: проверяем claim'); if (!claim.ok){
+console.log('QUEUE DEBUG 3: проверяем claim');
 
+if(!claim.ok){
             console.warn(
               'QUEUE: не удалось перевести запись в processing',
               claim.status,
