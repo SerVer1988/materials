@@ -1,3 +1,4 @@
+Проверь:
 Статус не поменялся. Ничего не добавилось в заказ приложения. проверь правильность исправленного кода:
 window.__B=window.__B||{};__B['inbox']='2026-10-13a';
 // ▸ inbox.js — приём данных из макроса CorelDRAW через облако (без открытия вкладки браузера)
@@ -419,3 +420,9 @@ async function inboxPoll(){
     inboxBusy=false;
   }
 }
+
+
+setInterval(inboxPoll,2500);
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') inboxPoll(); });
+window.addEventListener('focus',inboxPoll);
+updateInboxBtns();
