@@ -87,15 +87,16 @@ async function inboxPoll(){
 
       console.log('QUEUE: проверка очереди');
 
-      const qr=await fetch(
-        `${SB_URL}/rest/v1/command_queue?status=eq.pending&action=eq.sendOrder&order=created_at.asc,id.asc&limit=1`,
-        {
-          headers:{
-            ...SB_HDR,
-            'Accept':'application/json'
-          }
-        }
-      );
+const qr=await fetch(
+  `${SB_URL}/rest/v1/command_queue?status=eq.pending&action=eq.sendOrder&order=created_at.asc,id.asc&limit=1`,
+  {
+    headers:{
+      'apikey':SB_KEY,
+      'Authorization':'Bearer '+SB_KEY,
+      'Accept':'application/json'
+    }
+  }
+);
 
       console.log('QUEUE: ответ',qr.status,qr.statusText);
 
