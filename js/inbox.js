@@ -63,32 +63,212 @@ let inboxBusy=false;
 async function inboxPoll(){
   if(inboxBusy || !inboxEnabled() || !ACCESS_CODE) return;
   if(document.visibilityState!=='visible') return;
-  const acc=document.getElementById('access-screen'), sel=document.getElementById('out-pre');
-  if(!acc || getComputedStyle(acc).display!=='none' || !sel || sel.options.length<2) return; // приложение ещё не готово
+
+  const acc=document.getElementById('access-screen');
+  const sel=document.getElementById('out-pre');
+  if(!acc || getComputedStyle(acc).display!=='none' || !sel || sel.options.length<2) return;
+
   inboxBusy=true;
+
   try{
-    const idIn=sbRowId()+'::inbox', idCmd=sbRowId()+'::cmd', idPlan=sbRowId()+'::plan';
-    const flt='in.'+encodeURIComponent(`("${idIn}","${idCmd}","${idPlan}")`);
-    const r=await fetch(`${SB_URL}/rest/v1/material_data?id=${flt}&select=id,payload`,{headers:SB_HDR});
-    if(!r.ok) return;
-    const rows=await r.json();
-    const rowIn=rows.find(x=>x.id===idIn), rowCmd=rows.find(x=>x.id===idCmd);
-    const rowPlan=rows.find(x=>x.id===idPlan);
-    if(rowCmd) handleInboxCommand(rowCmd.payload);
-    if(rowPlan) handleInboxPlan(rowPlan.payload);   // заявка из CorelDRAW → раздел «ПЛАН»
-    const p=rowIn && rowIn.payload;
-    if(!p || !p.id) return;
-    if(localStorage.getItem(INBOX_SEEN_KEY)===p.id) return;      // уже обработано
-    localStorage.setItem(INBOX_SEEN_KEY,p.id);
-    const age=Date.now()-new Date(p.t).getTime();                 // t — локальное время компьютера с макросом
-    if(isNaN(age) || age>INBOX_MAX_AGE) return;                   // старое сообщение — пропускаем
-    if(p.path&&p.order&&typeof setOrderPath==='function') setOrderPath(p.order,p.path);   // путь к файлу для кнопки 📂
-    fillExpenseForm({mat:p.mat||'', det:p.det||'', sheet:p.sheet||'', qty:parseInt(p.qty)||1, note:p.note||'', order:p.order||''});
-    if(typeof setExpenseExtra==='function') setExpenseExtra(p.cat||'',p.cut||'',p.detLabel||'');
-    if(p.brak){ const bk=document.getElementById('out-brak'); if(bk) bk.checked=true; }      // макрос «Брак»: деталь испорчена     // категория и длина реза из подписи
-    toast(p.brak?'🗑 Брак из CorelDRAW подставлен: проверьте и запишите':'📥 Данные из CorelDRAW подставлены','ok');
-  }catch(e){ /* нет связи — попробуем в следующий раз */ }
-  finally{ inboxBusy=false; }
+    // ─────────────────────────────────────────────
+    // 1. Сначала забираем старые сообщения inbox/cmd
+    // ─────────────────────────────────────────────
+    const idIn=sbRowId()+'::inbox';
+    const idCmd=sbRowId()+'::cmd';
+
+    const flt='in.'+encodeURIComponent(`("${idIn}","${idCmd}")`);
+
+    const r=await fetch(
+      `${SB_URL}/rest/v1/material_data?id=${flt}&select=id,payload`,
+      {headers:SB_HDR}
+    );
+
+    if(r.ok){
+      const rows=await r.json();
+
+      const rowIn=rows.find(x=>x.id===idIn);
+      const rowCmd=rows.find(x=>x.id===idCmd);
+
+      if(rowCmd) handleInboxCommand(rowCmd.payload);
+
+      const p=rowIn && rowIn.payload;
+
+      if(p && p.id && localStorage.getItem(INBOX_SEEN_KEY)!==p.id){
+        localStorage.setItem(INBOX_SEEN_KEY,p.id);
+
+        const age=Date.now()-new Date(p.t).getTime();
+
+        if(!isNaN(age) && age<=INBOX_MAX_AGE){
+          if(p.path&&p.order&&typeof setOrderPath==='function'){
+            setOrderPath(p.order,p.path);
+          }
+
+          fillExpenseForm({
+            mat:p.mat||'',
+            det:p.det||'',
+            sheet:p.sheet||'',
+            qty:parseInt(p.qty)||1,
+            note:p.note||'',
+            order:p.order||''
+          });
+
+          if(typeof setExpenseExtra==='function'){
+            setExpenseExtra(p.cat||'',p.cut||'',p.detLabel||'');
+          }
+
+          if(p.brak){
+            const bk=document.getElementById('out-brak');
+            if(bk) bk.checked=true;
+          }
+
+          toast(
+            p.brak
+              ? '🗑 Брак из CorelDRAW подставлен: проверьте и запишите'
+              : '📥 Данные из CorelDRAW подставлены',
+            'ok'
+          );
+        }
+      }
+    }
+
+    // ─────────────────────────────────────────────
+    // 2. Очередь заказов CorelDRAW
+    // ─────────────────────────────────────────────
+    const qr=await fetch(
+      `${SB_URL}/rest/v1/command_queue?status=eq.pending&action=eq.sendOrder&order=created_at.asc,id.asc&limit=1`,
+      {
+        headers:{
+          ...SB_HDR,
+          'Accept':'application/json'
+        }
+      }
+    );
+
+    if(!qr.ok) return;
+
+    const queue=await qr.json();
+
+    if(!queue.length) return;
+
+    const q=queue[0];
+
+    // Сразу переводим запись в processing.
+    // Это не даёт следующему циклу взять её повторно.
+    const claim=await fetch(
+      `${SB_URL}/rest/v1/command_queue?id=eq.${q.id}&status=eq.pending`,
+      {
+        method:'PATCH',
+        headers:{
+          ...SB_HDR,
+          'Content-Type':'application/json',
+          'Prefer':'return=minimal'
+        },
+        body:JSON.stringify({
+          status:'processing',
+          attempts:(q.attempts||0)+1
+        })
+      }
+    );
+
+    if(!claim.ok) return;
+
+    try{
+      const payload=q.payload||{};
+
+      const order=String(
+        q.order_key ||
+        payload.order ||
+        ''
+      ).trim();
+
+      const text=String(
+        payload.text ||
+        ''
+      );
+
+      if(!order || !text){
+        throw new Error('В очереди отсутствует заказ или текст заявки');
+      }
+
+      // Открываем раздел ПЛАН
+      go('plan',document.getElementById('nbtn-plan'));
+
+      // Уникальный ID строк плана
+      const baseId=
+        (parseInt(
+          String(q.command_id||q.id).replace(/\D/g,'').slice(-12),
+          10
+        )||q.id)*100;
+
+      // Загружаем заказ
+      addPlanFromText(
+        order,
+        text,
+        baseId,
+        true
+      );
+
+      // Проверяем наличие
+      try{
+        const rep=planAvailabilityReport(order,text);
+
+        if(rep && typeof sbPostReply==='function'){
+          await sbPostReply(
+            q.command_id||String(q.id),
+            order,
+            rep
+          );
+        }
+      }catch(e){
+        console.warn('reply',e);
+      }
+
+      // Успешно обработан
+      await fetch(
+        `${SB_URL}/rest/v1/command_queue?id=eq.${q.id}`,
+        {
+          method:'PATCH',
+          headers:{
+            ...SB_HDR,
+            'Content-Type':'application/json',
+            'Prefer':'return=minimal'
+          },
+          body:JSON.stringify({
+            status:'done',
+            processed_at:new Date().toISOString(),
+            error:null
+          })
+        }
+      );
+
+    }catch(e){
+
+      console.error('Ошибка обработки command_queue:',e);
+
+      await fetch(
+        `${SB_URL}/rest/v1/command_queue?id=eq.${q.id}`,
+        {
+          method:'PATCH',
+          headers:{
+            ...SB_HDR,
+            'Content-Type':'application/json',
+            'Prefer':'return=minimal'
+          },
+          body:JSON.stringify({
+            status:'error',
+            error:String(e.message||e)
+          })
+        }
+      );
+
+    }
+
+  }catch(e){
+    console.warn('inboxPoll:',e);
+  }finally{
+    inboxBusy=false;
+  }
 }
 setInterval(inboxPoll,2500);
 document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') inboxPoll(); });
