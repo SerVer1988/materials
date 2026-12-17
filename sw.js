@@ -1,22 +1,51 @@
-const CACHE = 'lm-v2';
-// При установке кэшируем саму страницу
+const CACHE = 'lm-v3';
+
+// Установка
 self.addEventListener('install', e => {
   self.skipWaiting();
 });
+
+// Активация
 self.addEventListener('activate', e => {
   e.waitUntil(clients.claim());
 });
-// Стратегия: сначала сеть, при ошибке — кэш
+
+// GET-запросы
 self.addEventListener('fetch', e => {
   if(e.request.method !== 'GET') return;
+
+  const url = new URL(e.request.url);
+
+  // Supabase вообще не кэшируем и не перехватываем
+  if(url.origin !== self.location.origin){
+    return;
+  }
+
   e.respondWith(
-    // Файлы приложения всегда сверяем с сервером (ETag) — после обновления на GitHub не нужно ждать сброса кэша
-    fetch(e.request, new URL(e.request.url).origin === self.location.origin ? { cache: 'no-cache' } : undefined)
+    fetch(e.request, {cache:'no-cache'})
       .then(res => {
-        const clone = res.clone();
-        caches.open(CACHE).then(c => c.put(e.request, clone));
+        if(res && res.ok){
+          const clone = res.clone();
+
+          caches.open(CACHE)
+            .then(c => c.put(e.request, clone))
+            .catch(() => {});
+
+        }
+
         return res;
       })
-      .catch(() => caches.match(e.request))
+      .catch(async () => {
+        const cached = await caches.match(e.request);
+
+        if(cached){
+          return cached;
+        }
+
+        return new Response('', {
+          status: 504,
+          statusText: 'Gateway Timeout'
+        });
+      })
   );
 });
