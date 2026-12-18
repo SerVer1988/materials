@@ -277,7 +277,7 @@ console.log('QUEUE DEBUG 3: начинаем обработку заказа');
 
         console.warn(
           'QUEUE: ошибка запроса',
-          await qr.text()
+          await r.text()
         );
       }
 
