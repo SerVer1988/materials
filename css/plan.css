@@ -592,3 +592,22 @@
 .po-row.po-head > span:nth-child(6){
   padding-left:8px;
 }
+.stk-rev-btn{
+  border:0;
+  background:none;
+  color:var(--muted);
+  width:28px;
+  height:28px;
+  padding:0;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  border-radius:7px;
+  cursor:pointer;
+  font-size:15px;
+}
+
+.stk-rev-btn:hover{
+  background:var(--card2);
+  color:var(--accent-ink);
+}
