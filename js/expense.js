@@ -1,6 +1,18 @@
 window.__B=window.__B||{};__B['expense']='2026-10-13a';
 // ▸ expense.js — Расход
 // ══════════════════════════════════════ EXPENSE
+function checkSheetAvailable(mat,size,qty,order){
+  const units=calcSheetUnits();
+  const arr=[...(units[`${mat}||${size}`]||[])];
+
+  // Свободные листы + листы, уже закреплённые за этим заказом
+  const available=arr.filter(u=>!u.order||u.order===order).length;
+
+  return {
+    ok: available>=qty,
+    available
+  };
+}
 function saveExpense(){
   const mat=normMaterial((document.getElementById('out-mat').value||'').trim()); const qty=parseInt(document.getElementById('out-qty').value);
   if(!mat||!qty||qty<1){toast('Заполните все поля','err');return;}
@@ -9,6 +21,42 @@ function saveExpense(){
   const detStr=document.getElementById('out-det').value.trim(); const det=parseSizeStr(detStr);
   const sheetSel=isSheetSelected(); let size='—',w=0,l=0,etype='partial';
   if(sheetSel){const sz=getSizeWL('out-pre');size=document.getElementById('out-pre').value;w=sz.w;l=sz.l;etype='full';}
+  if(sheetSel && editMode.expense===null){
+  const check=checkSheetAvailable(mat,size,qty,order);
+
+  if(!check.ok){
+    const missing=qty-check.available;
+
+    askDialog(
+      `Недостаточно материала:\n`+
+      `${mat} · ${size}\n\n`+
+      `Доступно: ${check.available} шт.\n`+
+      `Нужно: ${qty} шт.\n`+
+      `Не хватает: ${missing} шт.\n\n`+
+      `Добавить материал?`,
+      'Добавить',
+      'Отмена',
+      'bprim',
+      ()=>{
+        const inMat=document.getElementById('in-mat');
+        const inPre=document.getElementById('in-pre');
+        const inQty=document.getElementById('in-qty');
+
+        if(inMat) inMat.value=mat;
+        if(inPre) inPre.value=size;
+        if(inQty) inQty.value=missing;
+
+        document.getElementById('add-income')?.classList.add('open');
+
+        renderIn();
+        window.scrollTo(0,0);
+      },
+      null
+    );
+
+    return;
+  }
+}
   const cat=normCategory((document.getElementById('out-cat')?.value||'').trim());            // «табличка» → «Табличка(и)»
   const cut=parseFloat(String(document.getElementById('out-cut')?.value||'').replace(',','.'))||0;   // длина реза, мм
   const detLabel=(document.getElementById('out-dlabel')?.value||'').trim();                  // размер изделия из подписи (нужно), если в «вырезано» ушёл размер объекта
