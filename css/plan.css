@@ -1,85 +1,296 @@
 /* ── ПЛАН: потребность по заказам ── */
-#nbtn-plan .pl-b{fill:var(--ni-plan-bg)} #nbtn-plan .pl-g{stroke:var(--ni-plan-fg)}
+#nbtn-plan .pl-b{fill:var(--ni-plan-bg)}
+#nbtn-plan .pl-g{stroke:var(--ni-plan-fg)}
 #nbtn-plan.active{--ni-plan-bg:var(--ni-plan-bg-on)}
-.pi-plan .b{fill:var(--ni-plan-bg-on)} .pi-plan .g2{stroke:var(--ni-plan-fg)}
+.pi-plan .b{fill:var(--ni-plan-bg-on)}
+.pi-plan .g2{stroke:var(--ni-plan-fg)}
 
-.pl-row{padding:9px 0;border-bottom:1px solid var(--inforow-line)}
-.pl-row:last-child{border-bottom:none}
-.pl-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.pl-st{font-size:10px;font-weight:800;padding:2px 9px;border-radius:999px;white-space:nowrap}
-.pl-st.buy{background:var(--rlt);color:var(--red)}
-.pl-st.ordered{background:var(--blt);color:var(--blue)}
-.pl-st.received{background:var(--glt);color:var(--green)}
-.pl-need{margin-top:6px;font-size:13px;color:var(--text)}
-.pl-strip{font-weight:800;color:var(--accent-ink)}
-.pl-line{margin-top:4px;font-size:11px;font-weight:700;color:var(--muted);line-height:1.5}
-.pl-line b{color:var(--text)}
-.pl-line.ok{color:var(--green)} .pl-line.ok b{color:var(--green)}
-.pl-line.bad{color:var(--red)}
-.pl-btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.pl-btns .btn{padding:7px 11px;font-size:12px}
-.pl-btns .pl-del{margin-left:auto}
-.pl-clear{margin-left:6px;border:none;background:none;color:var(--muted);font-size:10px;font-weight:700;text-decoration:underline;cursor:pointer}
-/* ── ПЛАН: добавить в конец css-файла со стилями плана (.pl-row, .ocard) ── */
-.pl-ohead{background:var(--aclt);border-left:4px solid var(--accent);border-radius:var(--rs);padding:9px 11px;-webkit-user-select:none;user-select:none}
-.pl-ohead .otitle{font-size:16px;font-weight:900;color:var(--accent-ink)}
-.pl-ohead .otitle b{font-weight:900}
-.pl-ohead .ocust{color:var(--accent-ink);font-weight:800}
-.pl-arrow{display:inline-block;width:14px;color:var(--muted);font-size:12px}
-.pl-head{cursor:pointer;-webkit-user-select:none;user-select:none}
-.pl-row.collapsed .pl-line,.pl-row.collapsed .pl-btns{display:none}
-.pl-row.done{opacity:.55}
-.pl-done{margin-top:6px;border-top:1px dashed var(--border);padding-top:6px}
-.pl-done-head{font-size:12px;font-weight:800;color:var(--muted);cursor:pointer;padding:4px 0;-webkit-user-select:none;user-select:none}
+.pl-row{
+  padding:9px 0;
+  border-bottom:1px solid var(--inforow-line)
+}
 
-/* ── ПЛАН → По заказам: фильтры-иконки, копирование названия, дата и процент справа ── */
-.ficon{width:38px;height:34px;display:inline-flex;align-items:center;justify-content:center;border-radius:30px;border:1px solid var(--border);background:var(--card2);color:var(--muted);cursor:pointer;padding:0;transition:all .15s}
-.ficon svg{width:19px;height:19px}
-.ficon.on{background:var(--aclt);border-color:var(--accent);color:var(--accent-ink)}
-.ficon-sep{width:1px;height:20px;background:var(--border);margin:0 4px}
-.pl-copy{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;margin:-4px 2px -4px 0;border-radius:7px;color:var(--muted);cursor:pointer;flex:none}
-.pl-copy:active{background:var(--card2);color:var(--accent-ink)}
-/* ── Компактная шапка заказа ── */
+.pl-row:last-child{
+  border-bottom:none
+}
 
-/* ── Компактная шапка заказа ── */
+.pl-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+}
 
-/* ── Компактная шапка заказа ── */
+.pl-st{
+  font-size:10px;
+  font-weight:800;
+  padding:2px 9px;
+  border-radius:999px;
+  white-space:nowrap;
+}
+
+.pl-st.buy{
+  background:var(--rlt);
+  color:var(--red)
+}
+
+.pl-st.ordered{
+  background:var(--blt);
+  color:var(--blue)
+}
+
+.pl-st.received{
+  background:var(--glt);
+  color:var(--green)
+}
+
+.pl-need{
+  margin-top:6px;
+  font-size:13px;
+  color:var(--text)
+}
+
+.pl-strip{
+  font-weight:800;
+  color:var(--accent-ink)
+}
+
+.pl-line{
+  margin-top:4px;
+  font-size:11px;
+  font-weight:700;
+  color:var(--muted);
+  line-height:1.5
+}
+
+.pl-line b{
+  color:var(--text)
+}
+
+.pl-line.ok{
+  color:var(--green)
+}
+
+.pl-line.ok b{
+  color:var(--green)
+}
+
+.pl-line.bad{
+  color:var(--red)
+}
+
+.pl-btns{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  margin-top:8px
+}
+
+.pl-btns .btn{
+  padding:7px 11px;
+  font-size:12px
+}
+
+.pl-btns .pl-del{
+  margin-left:auto
+}
+
+.pl-clear{
+  margin-left:6px;
+  border:none;
+  background:none;
+  color:var(--muted);
+  font-size:10px;
+  font-weight:700;
+  text-decoration:underline;
+  cursor:pointer
+}
+
+
+/* ── ПЛАН: шапка заказа ── */
 
 .pl-ohead{
+  background:var(--aclt);
+  border-left:4px solid var(--accent);
+  border-radius:var(--rs);
+  padding:5px 9px;
+  -webkit-user-select:none;
+  user-select:none;
+
   display:flex;
   align-items:flex-start;
   justify-content:space-between;
   gap:8px;
-  padding:5px 9px;
 }
 
-/* Левая часть — всегда от левого края */
 .pl-ohead .otitle{
   flex:1;
   min-width:0;
+
   display:flex;
   flex-direction:column;
   align-items:flex-start;
-  text-align:left;
+  justify-content:flex-start;
+
   gap:1px;
+
+  font-size:16px;
+  font-weight:900;
+  color:var(--accent-ink);
+
+  text-align:left;
   overflow:hidden;
 }
 
-/* Название заказа */
+.pl-ohead .otitle b{
+  font-weight:900;
+}
+
+.pl-ohead .ocust{
+  color:var(--accent-ink);
+  font-weight:800;
+}
+
+.pl-arrow{
+  display:inline-block;
+  width:14px;
+  color:var(--muted);
+  font-size:12px;
+  flex:none;
+}
+
+.pl-head{
+  cursor:pointer;
+  -webkit-user-select:none;
+  user-select:none;
+}
+
+.pl-row.collapsed .pl-line,
+.pl-row.collapsed .pl-btns{
+  display:none;
+}
+
+.pl-row.done{
+  opacity:.55
+}
+
+.pl-done{
+  margin-top:6px;
+  border-top:1px dashed var(--border);
+  padding-top:6px
+}
+
+.pl-done-head{
+  font-size:12px;
+  font-weight:800;
+  color:var(--muted);
+  cursor:pointer;
+  padding:4px 0;
+  -webkit-user-select:none;
+  user-select:none
+}
+
+
+/* ── ПЛАН → По заказам: фильтры ── */
+
+.ficon{
+  width:38px;
+  height:34px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  border-radius:30px;
+  border:1px solid var(--border);
+  background:var(--card2);
+  color:var(--muted);
+  cursor:pointer;
+  padding:0;
+  transition:all .15s
+}
+
+.ficon svg{
+  width:19px;
+  height:19px
+}
+
+.ficon.on{
+  background:var(--aclt);
+  border-color:var(--accent);
+  color:var(--accent-ink)
+}
+
+.ficon-sep{
+  width:1px;
+  height:20px;
+  background:var(--border);
+  margin:0 4px
+}
+
+
+/* ── Копирование названия / открытие файла ── */
+
+.pl-copy{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:28px;
+  height:28px;
+  margin:-4px 2px -4px 0;
+  border-radius:7px;
+  color:var(--muted);
+  cursor:pointer;
+  flex:none
+}
+
+.pl-copy:active{
+  background:var(--card2);
+  color:var(--accent-ink)
+}
+
+.of-btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:28px;
+  height:28px;
+  margin:-4px 2px -4px 0;
+  border-radius:7px;
+  color:var(--accent-ink);
+  cursor:pointer;
+  flex:none
+}
+
+.of-btn:active{
+  background:var(--card2)
+}
+
+.of-btn.dim{
+  color:var(--muted);
+  opacity:.45
+}
+
+
+/* ── Строка названия заказа ── */
+
 .pl-title-line{
   width:100%;
   min-width:0;
+
   display:flex;
   align-items:center;
   justify-content:flex-start;
+
   gap:3px;
+
   white-space:nowrap;
   overflow:hidden;
+
+  text-align:left;
 }
 
-/* Длинное название не залезает вправо */
 .pl-title-line b{
   min-width:0;
+  max-width:100%;
   overflow:hidden;
   text-overflow:ellipsis;
   white-space:nowrap;
@@ -87,178 +298,271 @@
 
 .pl-title-line .ocust{
   min-width:0;
+  max-width:100%;
   overflow:hidden;
   text-overflow:ellipsis;
   white-space:nowrap;
 }
 
-/* Строка "нужно / потрачено / осталось" */
+
+/* ── Строка потребности ── */
+
+.pl-osum{
+  flex-wrap:nowrap;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:8px
+}
+
 .pl-osum-l{
-  width:100%;
+  flex:1;
   min-width:0;
+
+  width:100%;
+
+  display:block;
+
   font-size:10px;
   line-height:1.1;
+
   color:var(--muted);
+
   white-space:nowrap;
   overflow:hidden;
   text-overflow:ellipsis;
+
   text-align:left;
 }
 
-/* Правая часть */
+
+/* ── Правая часть: срочность + процент + статус + дата ── */
+
 .pl-osum-r{
-  flex:none;
+  flex:0 0 76px;
   width:76px;
+  min-width:76px;
+
   display:flex;
   flex-direction:column;
   align-items:flex-end;
   justify-content:flex-start;
+
   line-height:1;
 }
 
-/* Кружки */
+
+/* ── Пять кружков срочности ── */
+
 .pl-priority{
   display:flex;
   align-items:center;
   justify-content:flex-end;
+
   gap:3px;
+
   height:10px;
-  margin-bottom:2px;
+
+  margin:0 0 2px 0;
 }
 
 .pl-prio{
-  width:9px;
-  height:9px;
+  width:9px !important;
+  height:9px !important;
+  min-width:9px;
+  min-height:9px;
+
   padding:0;
   border:0;
   border-radius:50%;
+
   cursor:pointer;
+
   opacity:.45;
-  transition:transform .12s,opacity .12s,box-shadow .12s;
+
+  transition:
+    transform .12s,
+    opacity .12s,
+    box-shadow .12s;
 }
 
 .pl-prio:hover{
-  transform:scale(1.2);
+  transform:scale(1.15);
   opacity:.9;
 }
 
-/* Маленький контур выбранного */
+
+/* Выбранный кружок — очень тонкий контур */
+
 .pl-prio.active{
   opacity:1;
   transform:scale(1.05);
-  box-shadow:0 0 0 1px var(--card),0 0 0 1.5px currentColor;
+
+  box-shadow:
+    0 0 0 1px var(--card),
+    0 0 0 1px currentColor !important;
 }
 
-/* Процент + статус */
+
+/* Цвета приоритетов */
+
+.pl-prio.p1{
+  background:#9a9a9a;
+}
+
+.pl-prio.p2{
+  background:#9bd8a5;
+}
+
+.pl-prio.p3{
+  background:#c9d96b;
+}
+
+.pl-prio.p4{
+  background:#f0a04b;
+}
+
+.pl-prio.p5{
+  background:#e05252;
+}
+
+
+/* ── Процент + статус ── */
+
 .pl-status-line{
   display:flex;
   align-items:center;
   justify-content:flex-end;
+
   gap:4px;
+
   height:16px;
+
   white-space:nowrap;
 }
 
 .pl-pct{
   font-size:15px;
   font-weight:900;
-  color:var(--text);
+  color:var(--text)
 }
 
-/* Дата */
+
+/* ── Дата ── */
+
 .pl-dt{
   font-size:8px;
   font-weight:700;
   color:var(--muted);
   white-space:nowrap;
-  margin-top:1px;
-}
-/* закупка: подсказка про более крупный лист на складе */
-.pg-alt{color:var(--accent-ink);font-weight:700}
-.pg-alt b{color:var(--accent-ink)}
-
-/* кнопка «к заказу» рядом с ✕ в Приходе/Расходе и подсветка найденной строки */
-.dbtn.gbtn{background:var(--aclt);color:var(--accent-ink)}
-@keyframes flashhl{0%,55%{background:rgba(246,201,14,.4)}100%{background:transparent}}
-.flash-hl{animation:flashhl 3.6s ease}
-
-/* объединённый рез: выбранный материал краснеет, плашка сверху */
-.po-mg.on{color:var(--red);opacity:1}
-.pl-mergebar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;padding:8px 10px;border-radius:var(--rs);background:var(--rlt);border:1px solid var(--red);font-size:12px;color:var(--text)}
-.pl-mergebar b{color:var(--red)}
-.pl-mergehint{margin-top:2px;font-size:11px;font-weight:700;color:var(--muted)}
-
-/* пометка по материалу («нет материала») под строкой */
-.po-mat{cursor:pointer;display:flex;align-items:center;gap:6px;min-width:0}
-.po-mat .mat-chip{flex:none}
-.po-note{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;font-weight:800;color:var(--red)}
-
-/* кнопка 📂 «открыть файл заказа» */
-.of-btn{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;margin:-4px 2px -4px 0;border-radius:7px;color:var(--accent-ink);cursor:pointer;flex:none}
-.of-btn:active{background:var(--card2)}
-.of-btn.dim{color:var(--muted);opacity:.45}
-/* ── Срочность заказа ── */
-
-.pl-priority{
-  display:flex;
-  align-items:center;
-  justify-content:flex-end;
-  gap:4px;
-  margin-bottom:3px;
+  margin-top:1px
 }
 
-.pl-prio{
-  width:13px;
-  height:13px;
-  padding:0;
-  border:0;
-  border-radius:50%;
-  cursor:pointer;
-  opacity:.45;
-  transition:transform .12s, opacity .12s, box-shadow .12s;
-}
 
-.pl-prio:hover{
-  transform:scale(1.25);
-  opacity:.9;
-}
+/* ── Приоритет 1: заказ внизу и приглушён ── */
 
-.pl-prio.active{
-  opacity:1;
-  transform:scale(1.18);
-  box-shadow:0 0 0 2px var(--card),0 0 0 3px currentColor;
-}
-
-/* 1 — не срочно */
-.pl-prio.p1{
-  background:#9a9a9a;
-}
-
-/* 2 — лёгкая срочность */
-.pl-prio.p2{
-  background:#9bd8a5;
-}
-
-/* 3 — нормально */
-.pl-prio.p3{
-  background:#c9d96b;
-}
-
-/* 4 — срочно */
-.pl-prio.p4{
-  background:#f0a04b;
-}
-
-/* 5 — очень срочно */
-.pl-prio.p5{
-  background:#e05252;
-}
-
-/* Приоритет 1 — в самый низ и визуально приглушён */
 .pl-priority-low{
   opacity:.38;
 }
 
 .pl-priority-low:hover{
   opacity:.65;
+}
+
+
+/* ── Закупка: подсказка про более крупный лист на складе ── */
+
+.pg-alt{
+  color:var(--accent-ink);
+  font-weight:700
+}
+
+.pg-alt b{
+  color:var(--accent-ink)
+}
+
+
+/* ── Кнопка «к заказу» рядом с ✕ ── */
+
+.dbtn.gbtn{
+  background:var(--aclt);
+  color:var(--accent-ink)
+}
+
+
+/* ── Подсветка найденной строки ── */
+
+@keyframes flashhl{
+  0%,55%{
+    background:rgba(246,201,14,.4)
+  }
+
+  100%{
+    background:transparent
+  }
+}
+
+.flash-hl{
+  animation:flashhl 3.6s ease
+}
+
+
+/* ── Объединённый рез ── */
+
+.po-mg.on{
+  color:var(--red);
+  opacity:1
+}
+
+.pl-mergebar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+
+  margin-bottom:8px;
+  padding:8px 10px;
+
+  border-radius:var(--rs);
+  background:var(--rlt);
+  border:1px solid var(--red);
+
+  font-size:12px;
+  color:var(--text)
+}
+
+.pl-mergebar b{
+  color:var(--red)
+}
+
+.pl-mergehint{
+  margin-top:2px;
+  font-size:11px;
+  font-weight:700;
+  color:var(--muted)
+}
+
+
+/* ── Пометка по материалу («нет материала») ── */
+
+.po-mat{
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  gap:6px;
+  min-width:0
+}
+
+.po-mat .mat-chip{
+  flex:none
+}
+
+.po-note{
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+
+  font-size:11px;
+  font-weight:800;
+  color:var(--red)
 }
