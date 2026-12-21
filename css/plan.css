@@ -290,7 +290,7 @@
 
 .pl-title-line b{
   min-width:0;
-  max-width:100%;
+  max-width:calc(100% - 30px);
   overflow:hidden;
   text-overflow:ellipsis;
   white-space:nowrap;
