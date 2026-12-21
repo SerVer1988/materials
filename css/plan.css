@@ -319,6 +319,7 @@
   min-width:0;
 
   width:100%;
+  padding-right:14px;
 
   display:block;
 
@@ -341,7 +342,6 @@
   flex:0 0 90px;
   width:90px;
   min-width:90px;
-}
 
   display:flex;
   flex-direction:column;
