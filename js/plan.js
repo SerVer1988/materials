@@ -854,3 +854,29 @@ window.addEventListener('load',()=>{
   const _save=window.save; if(typeof _save!=='function') return;
   window.save=function(){ try{ autoCloseOrders(); }catch(e){ console.warn('autoClose',e); } return _save.apply(this,arguments); };
 });
+/* ── Таблица материалов в раскрытом заказе ── */
+
+.po-row.po-head{
+  white-space:nowrap;
+}
+
+.po-row.po-head > span:nth-child(4),
+.po-row.po-head > span:nth-child(5),
+.po-row.po-head > span:nth-child(6){
+  white-space:nowrap;
+  min-width:70px;
+}
+
+.po-row.po-head > span:nth-child(4){
+  text-align:right;
+  padding-right:12px;
+}
+
+.po-row.po-head > span:nth-child(5){
+  text-align:right;
+  padding-right:12px;
+}
+
+.po-row.po-head > span:nth-child(6){
+  text-align:right;
+}
