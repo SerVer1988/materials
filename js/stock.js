@@ -129,8 +129,7 @@ function renderStock(){
         <span class="stk-hd-name"><span>${escHtml(g.mat)}</span><span class="stk-hd-sz">${escHtml(g.size)}</span></span>
         <span class="stk-hd-right">
           <span class="remarea-badge rem-net" style="display:inline-flex;align-items:center;gap:5px"><span class="stk-cnt ${cnt<=0?'zero':cnt<=2?'low':''}">${cnt} шт.</span><span style="opacity:.5">·</span>${area.toFixed(3)} м²</span>
-          <button class="star-btn" onclick="event.stopPropagation();toggleFavEl(this)">${starSvg(isFav)}</button>
-          <span class="stk-chev" style="${isOpen?'transform:rotate(180deg)':''}">▼</span>
+         >▼</span>
         </span>
       </div>
       <div style="display:${isOpen?'block':'none'}">${body}</div>
