@@ -69,3 +69,68 @@
 .of-btn{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;margin:-4px 2px -4px 0;border-radius:7px;color:var(--accent-ink);cursor:pointer;flex:none}
 .of-btn:active{background:var(--card2)}
 .of-btn.dim{color:var(--muted);opacity:.45}
+/* ── Срочность заказа ── */
+
+.pl-priority{
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  gap:4px;
+  margin-bottom:3px;
+}
+
+.pl-prio{
+  width:13px;
+  height:13px;
+  padding:0;
+  border:0;
+  border-radius:50%;
+  cursor:pointer;
+  opacity:.45;
+  transition:transform .12s, opacity .12s, box-shadow .12s;
+}
+
+.pl-prio:hover{
+  transform:scale(1.25);
+  opacity:.9;
+}
+
+.pl-prio.active{
+  opacity:1;
+  transform:scale(1.18);
+  box-shadow:0 0 0 2px var(--card),0 0 0 3px currentColor;
+}
+
+/* 1 — не срочно */
+.pl-prio.p1{
+  background:#9a9a9a;
+}
+
+/* 2 — лёгкая срочность */
+.pl-prio.p2{
+  background:#9bd8a5;
+}
+
+/* 3 — нормально */
+.pl-prio.p3{
+  background:#c9d96b;
+}
+
+/* 4 — срочно */
+.pl-prio.p4{
+  background:#f0a04b;
+}
+
+/* 5 — очень срочно */
+.pl-prio.p5{
+  background:#e05252;
+}
+
+/* Приоритет 1 — в самый низ и визуально приглушён */
+.pl-priority-low{
+  opacity:.38;
+}
+
+.pl-priority-low:hover{
+  opacity:.65;
+}
