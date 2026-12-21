@@ -39,11 +39,89 @@
 .ficon-sep{width:1px;height:20px;background:var(--border);margin:0 4px}
 .pl-copy{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;margin:-4px 2px -4px 0;border-radius:7px;color:var(--muted);cursor:pointer;flex:none}
 .pl-copy:active{background:var(--card2);color:var(--accent-ink)}
-.pl-osum{flex-wrap:nowrap;justify-content:space-between;align-items:flex-start;gap:8px}
-.pl-osum-l{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
-.pl-osum-r{flex:none;display:flex;flex-direction:column;align-items:flex-end;line-height:1.15}
-.pl-pct{font-size:16px;font-weight:900;color:var(--text)}
-.pl-dt{font-size:10px;font-weight:700;color:var(--muted);white-space:nowrap}
+/* ── Компактная шапка заказа ── */
+
+.pl-ohead{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:10px;
+  padding:6px 9px;
+}
+
+.pl-ohead .otitle{
+  flex:1;
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+}
+
+.pl-title-line{
+  display:flex;
+  align-items:center;
+  min-width:0;
+  gap:4px;
+  white-space:nowrap;
+  overflow:hidden;
+}
+
+.pl-title-line b,
+.pl-title-line .ocust{
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+
+.pl-osum-l{
+  font-size:11px;
+  line-height:1.15;
+  color:var(--muted);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+
+.pl-osum-r{
+  flex:none;
+  min-width:74px;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-end;
+  justify-content:flex-start;
+  line-height:1.05;
+}
+
+.pl-priority{
+  margin:0 0 2px 0;
+  height:13px;
+}
+
+.pl-prio{
+  width:12px;
+  height:12px;
+}
+
+.pl-status-line{
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  gap:5px;
+  height:18px;
+}
+
+.pl-pct{
+  font-size:16px;
+  font-weight:900;
+  color:var(--text);
+}
+
+.pl-dt{
+  font-size:9px;
+  font-weight:700;
+  color:var(--muted);
+  white-space:nowrap;
+}
 
 /* закупка: подсказка про более крупный лист на складе */
 .pg-alt{color:var(--accent-ink);font-weight:700}
