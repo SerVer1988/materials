@@ -876,7 +876,4 @@ window.addEventListener('load',()=>{
   text-align:right;
   padding-right:12px;
 }
-
-.po-row.po-head > span:nth-child(6){
-  text-align:right;
 }
