@@ -63,7 +63,52 @@ function toggleFav(mat,size){
   renderStock();
 }
 
+function toggleStkSizeMenu(event){
+  event.stopPropagation();
 
+  const menu=document.getElementById('size-menu-stk');
+  if(!menu) return;
+
+  const by=calcStockDetailed();
+
+  const sizes=[...new Set(
+    Object.values(by)
+      .flat()
+      .filter(s=>s.qty>0)
+      .map(s=>s.size)
+      .filter(Boolean)
+  )].sort((a,b)=>a.localeCompare(b,'ru',{numeric:true}));
+
+  menu.innerHTML=`
+    <div class="pmenu-item${!stkSizeFilter?' active':''}"
+         onclick="setStkSizeFilter('')">
+      Все размеры
+    </div>
+    ${sizes.map(size=>`
+      <div class="pmenu-item${stkSizeFilter===size?' active':''}"
+           onclick="setStkSizeFilter('${escHtml(size)}')">
+        ${escHtml(size)}
+      </div>
+    `).join('')}
+  `;
+
+  menu.classList.toggle('show');
+}
+
+
+function setStkSizeFilter(size){
+  stkSizeFilter=size||'';
+
+  const label=document.getElementById('fchip-size-label-stk');
+  if(label){
+    label.textContent=stkSizeFilter||'Размер';
+  }
+
+  const menu=document.getElementById('size-menu-stk');
+  if(menu) menu.classList.remove('show');
+
+  renderStock();
+}
 // ══════════════════════════════════════ STOCK
 
 function calcStockDetailed(){
@@ -119,7 +164,7 @@ function calcStockDetailed(){
 
 const stkOpenGroups=new Set();
 let stkVisibleKeys=[];
-
+let stkSizeFilter='';
 
 function stkParseDt(dt){
   const m=String(dt||'').match(/(\d{2})\.(\d{2})\.(\d{2,4})[,\s]+(\d{2}):(\d{2})/);
@@ -340,6 +385,9 @@ function renderStock(){
       if(filterFav&&!favorites.has(g.key)){
         return false;
       }
+      if(stkSizeFilter && g.size!==stkSizeFilter){
+  return false;
+}
 
       if(q){
         const hay=
