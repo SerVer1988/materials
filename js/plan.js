@@ -665,12 +665,35 @@ function renderPlanOrders(){
       mats.map(e=>{ const on=matDoneEff(o,e); return `<div class="po-row${on?' po-done':''}" data-m="${escHtml(e.mat)}"><span class="po-mg${typeof mergeHas==='function'&&mergeHas(o,e.mat)?' on':''}" data-o="${escHtml(o)}" data-m="${escHtml(e.mat)}" onclick="toggleMergeSel(this)" title="Объединённый рез: отметить материал (красный = выбран)">${PL_ICON_LINK}</span>${chk(e.mat,on)}<div class="po-mat" data-o="${escHtml(o)}" data-m="${escHtml(e.mat)}" onclick="openMatNote(this)" title="Пометка: нет материала, ждём поставку…">${matChip(e.mat)}${(typeof matNoteGet==='function'&&matNoteGet(o,e.mat))?`<span class="po-note" title="${escHtml(matNoteGet(o,e.mat))}">⚠️ ${escHtml(matNoteGet(o,e.mat))}</span>`:''}</div><span class="po-c"><b>${f2(e.need)}</b></span><span class="po-c"><b>${f2(e.spent)}</b></span>${poDiffHtml(e.need,e.spent,isClosed)}<span class="po-del" data-o="${escHtml(o)}" data-m="${escHtml(e.mat)}" onclick="deleteOrderMat(this)" title="Удалить позицию из заказа">✕</span></div>`; }).join('');
     return `<div class="ocard pl-ocard ${isClosed?'is-closed ':''}${priority===1?'pl-priority-low':''}" data-o="${escHtml(o)}">
       <div class="ohead pl-ohead" style="cursor:pointer" onclick="togglePlanOrder(${oi})">
-        <div class="otitle"><span class="pl-arrow">${oc?'▸':'▾'}</span><span class="pl-copy" role="button" aria-label="Копировать название" title="Копировать название" onclick="copyOrderName(${oi},event)">${PL_ICON_COPY}</span>${typeof orderFileBtn==='function'?orderFileBtn(o):''}<b>${escHtml(sp.no)}</b>${sp.customer?` <span class="ocust">${escHtml(sp.customer)}</span>`:''} ${stageTag(stages.get(o))}</div>
-        <div class="osum pl-osum">
-          <div class="pl-osum-l">нужно <b>${f2(it.tNeed)}</b> м² · потрачено <b>${f2(it.tSpent)}</b> м² ${poDiffHtml(it.tNeed,it.tSpent,isClosed)}</div>
-          <div class="pl-osum-r">
-  ${priorityHtml}
-  <span class="pl-pct">${it.pct}%</span>
+<div class="otitle">
+  <div class="pl-title-line">
+    <span class="pl-arrow">${oc?'▸':'▾'}</span>
+    <span class="pl-copy" role="button" aria-label="Копировать название" title="Копировать название" onclick="copyOrderName(${oi},event)">${PL_ICON_COPY}</span>
+    ${typeof orderFileBtn==='function'?orderFileBtn(o):''}
+    <b>${escHtml(sp.no)}</b>
+    ${sp.customer?` <span class="ocust">${escHtml(sp.customer)}</span>`:''}
+  </div>
+  <div class="pl-osum-l">
+    нужно <b>${f2(it.tNeed)}</b> м² · потрачено <b>${f2(it.tSpent)}</b> м² ${poDiffHtml(it.tNeed,it.tSpent,isClosed)}
+  </div>
+</div>
+
+<div class="pl-osum-r">
+  <div class="pl-priority">
+    ${[1,2,3,4,5].map(p=>`
+      <button
+        class="pl-prio p${p}${priority===p?' active':''}"
+        onclick="setPlanPriority('${escHtml(o)}',${p},event)"
+        title="Срочность ${p}">
+      </button>
+    `).join('')}
+  </div>
+
+  <div class="pl-status-line">
+    <span class="pl-pct">${it.pct}%</span>
+    ${stageTag(stages.get(o))}
+  </div>
+
   ${it.dt?`<span class="pl-dt">${escHtml(it.dt)}</span>`:''}
 </div>
         </div>
