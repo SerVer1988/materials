@@ -567,3 +567,29 @@
   font-weight:800;
   color:var(--red)
 }
+/* ── Таблица материалов в раскрытом заказе ── */
+
+.po-row.po-head{
+  white-space:nowrap;
+}
+
+.po-row.po-head > span:nth-child(4),
+.po-row.po-head > span:nth-child(5),
+.po-row.po-head > span:nth-child(6){
+  white-space:nowrap;
+  min-width:70px;
+}
+
+.po-row.po-head > span:nth-child(4){
+  text-align:right;
+  padding-right:12px;
+}
+
+.po-row.po-head > span:nth-child(5){
+  text-align:right;
+  padding-right:12px;
+}
+
+.po-row.po-head > span:nth-child(6){
+  text-align:right;
+}
