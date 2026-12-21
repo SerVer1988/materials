@@ -409,6 +409,18 @@ function paintPlanFilters(){
   ['open','closed','date','pct'].forEach(k=>{ const el=document.getElementById('pfl-'+k); if(el){ el.classList.toggle('on',!!f[k]); el.setAttribute('aria-pressed',f[k]?'true':'false'); } });
 }
 function setPlanFilter(k){ const f=planF(); f[k]=f[k]?0:1; planUI.f=f; savePlanUI(); renderPlan(); }
+// ── Срочность заказа: 1..5 ──
+function planPriority(o){
+  const p=planUI['p:'+o];
+  return p>=1&&p<=5?p:3;
+}
+
+function setPlanPriority(o,p,ev){
+  if(ev) ev.stopPropagation();
+  planUI['p:'+o]=p;
+  savePlanUI();
+  renderPlan();
+}
 
 // ── Сворачивание ──
 function togglePlanOrder(i){
@@ -603,30 +615,64 @@ function renderPlanOrders(){
       const b=born.get(o)||{t:0,s:''};
       return {o,isClosed,mats,tNeed,tSpent,pct,ts:b.t,dt:b.s,day:b.t?new Date(b.t).setHours(0,0,0,0):0};
     });
-  // выполненные (закрытые) — всегда внизу; внутри: по дате и/или проценту, иначе по номеру
+    // Сортировка по срочности:
+  // 5 — сверху, 4, 3, 2, 1 — снизу.
+  // Приоритет 1 дополнительно становится прозрачным.
   items.sort((a,b)=>{
     if(a.isClosed!==b.isClosed) return a.isClosed?1:-1;
-    if(pf.date&&pf.pct){ const d=b.day-a.day; if(d) return d; const p=b.pct-a.pct; if(p) return p; if(b.ts!==a.ts) return b.ts-a.ts; }
-    else if(pf.date){ if(b.ts!==a.ts) return b.ts-a.ts; }
-    else if(pf.pct){ const p=b.pct-a.pct; if(p) return p; }
+
+    const pa=planPriority(a.o), pb=planPriority(b.o);
+    if(pa!==pb) return pb-pa;
+
+    if(pf.date&&pf.pct){
+      const d=b.day-a.day;
+      if(d) return d;
+      const p=b.pct-a.pct;
+      if(p) return p;
+      if(b.ts!==a.ts) return b.ts-a.ts;
+    }
+    else if(pf.date){
+      if(b.ts!==a.ts) return b.ts-a.ts;
+    }
+    else if(pf.pct){
+      const p=b.pct-a.pct;
+      if(p) return p;
+    }
+
     return b.o.localeCompare(a.o,'ru',{numeric:true});
   });
   window.__planKeys=items.map(it=>it.o); window.__planCollapsed={};
   if(!items.length){ box.innerHTML='<div class="empty"><div class="ei">📋</div>Заказов нет.<br>Заявки приходят из CorelDRAW или кнопкой «＋».<br><span style="font-size:11px">Проверьте фильтры сверху.</span></div>'; return; }
   box.innerHTML=(typeof mergeBarHtml==='function'?mergeBarHtml():'')+items.map((it,oi)=>{
     const o=it.o, isClosed=it.isClosed, sp=splitOrder(o), mats=it.mats;
+        const priority=planPriority(o);
+
+    const priorityHtml=`
+      <div class="pl-priority" onclick="event.stopPropagation()" title="Срочность заказа">
+        ${[1,2,3,4,5].map(p=>`
+          <button
+            class="pl-prio p${p}${priority===p?' active':''}"
+            onclick="setPlanPriority('${escHtml(o)}',${p},event)"
+            title="Срочность ${p}">
+          </button>
+        `).join('')}
+      </div>`;
     const oc=planUI['o:'+o]!==undefined?!!planUI['o:'+o]:isClosed;
     window.__planCollapsed[o]=oc;
     const chk=(m,on)=>{
       return `<span class="po-chk${on?' on':''}" data-o="${escHtml(o)}" data-m="${escHtml(m)}" onclick="toggleMatDone(this)" title="${on?'Вырезан и готов (нажмите, чтобы снять)':'Отметить: материал вырезан и готов'}"><svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="10.5" class="c"/><path d="M7 12.5l3.4 3.4L17 9" class="t"/></svg></span>`; };
     const rows=`<div class="po-row po-head"><span></span><span></span><span></span><span>нужно, м²</span><span>вырезано</span><span>итог, м²</span><span></span></div>`+
       mats.map(e=>{ const on=matDoneEff(o,e); return `<div class="po-row${on?' po-done':''}" data-m="${escHtml(e.mat)}"><span class="po-mg${typeof mergeHas==='function'&&mergeHas(o,e.mat)?' on':''}" data-o="${escHtml(o)}" data-m="${escHtml(e.mat)}" onclick="toggleMergeSel(this)" title="Объединённый рез: отметить материал (красный = выбран)">${PL_ICON_LINK}</span>${chk(e.mat,on)}<div class="po-mat" data-o="${escHtml(o)}" data-m="${escHtml(e.mat)}" onclick="openMatNote(this)" title="Пометка: нет материала, ждём поставку…">${matChip(e.mat)}${(typeof matNoteGet==='function'&&matNoteGet(o,e.mat))?`<span class="po-note" title="${escHtml(matNoteGet(o,e.mat))}">⚠️ ${escHtml(matNoteGet(o,e.mat))}</span>`:''}</div><span class="po-c"><b>${f2(e.need)}</b></span><span class="po-c"><b>${f2(e.spent)}</b></span>${poDiffHtml(e.need,e.spent,isClosed)}<span class="po-del" data-o="${escHtml(o)}" data-m="${escHtml(e.mat)}" onclick="deleteOrderMat(this)" title="Удалить позицию из заказа">✕</span></div>`; }).join('');
-    return `<div class="ocard pl-ocard ${isClosed?'is-closed':''}" data-o="${escHtml(o)}">
+    return `<div class="ocard pl-ocard ${isClosed?'is-closed ':''}${priority===1?'pl-priority-low':''}" data-o="${escHtml(o)}">
       <div class="ohead pl-ohead" style="cursor:pointer" onclick="togglePlanOrder(${oi})">
         <div class="otitle"><span class="pl-arrow">${oc?'▸':'▾'}</span><span class="pl-copy" role="button" aria-label="Копировать название" title="Копировать название" onclick="copyOrderName(${oi},event)">${PL_ICON_COPY}</span>${typeof orderFileBtn==='function'?orderFileBtn(o):''}<b>${escHtml(sp.no)}</b>${sp.customer?` <span class="ocust">${escHtml(sp.customer)}</span>`:''} ${stageTag(stages.get(o))}</div>
         <div class="osum pl-osum">
           <div class="pl-osum-l">нужно <b>${f2(it.tNeed)}</b> м² · потрачено <b>${f2(it.tSpent)}</b> м² ${poDiffHtml(it.tNeed,it.tSpent,isClosed)}</div>
-          <div class="pl-osum-r"><span class="pl-pct">${it.pct}%</span>${it.dt?`<span class="pl-dt">${escHtml(it.dt)}</span>`:''}</div>
+          <div class="pl-osum-r">
+  ${priorityHtml}
+  <span class="pl-pct">${it.pct}%</span>
+  ${it.dt?`<span class="pl-dt">${escHtml(it.dt)}</span>`:''}
+</div>
         </div>
       </div>
       <div class="obody"${oc?' style="display:none"':''}>${rows}
@@ -634,6 +680,7 @@ function renderPlanOrders(){
       </div>
     </div>`;
   }).join('');
+  
 }
 
 // ══════════════════════ ЗАКУПКА: материалы со всех заказов вместе ══════════════════════
