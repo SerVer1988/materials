@@ -338,9 +338,10 @@
 /* ── Правая часть: срочность + процент + статус + дата ── */
 
 .pl-osum-r{
-  flex:0 0 76px;
-  width:76px;
-  min-width:76px;
+  flex:0 0 90px;
+  width:90px;
+  min-width:90px;
+}
 
   display:flex;
   flex-direction:column;
