@@ -295,11 +295,6 @@ function toggleFavEl(btn){
 
 
 // ══════════════════════════════════════ ОТОБРАЖЕНИЕ СКЛАДА
-
-function renderStock(){
-
-  // Не теряем введённое значение ревизии при перерисовке
-  const _revKeep=document.getElementById('rev-inp')?.value;
 function toggleStkSizeMenu(event){
   event.stopPropagation();
 
@@ -333,6 +328,10 @@ function toggleStkSizeMenu(event){
 
   menu.classList.toggle('show');
 }
+function renderStock(){
+
+  // Не теряем введённое значение ревизии при перерисовке
+  const _revKeep=document.getElementById('rev-inp')?.value;
 
 function setStkSizeFilter(size){
   stkSizeFilter = size || '';
