@@ -131,8 +131,9 @@ function calcStockDetailed(){
 // Бронь из Плана закрепляет за заказом самые старые свободные листы.
 // Закрытый заказ листы не держит.
 
-const stkOpenGroups=new Set();
-let stkVisibleKeys=[];
+const stkOpenGroups = new Set();
+let stkVisibleKeys = [];
+let stkSizeFilter = '';
 
 function stkParseDt(dt){
   const m=String(dt||'').match(/(\d{2})\.(\d{2})\.(\d{2,4})[,\s]+(\d{2}):(\d{2})/);
