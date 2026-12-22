@@ -389,20 +389,21 @@ function setStkSizeFilter(size){
     })
     .filter(g=>{
 
-      if(stkPlaceFilter?!g.list.length:g.s.qty===0){
-        return false;
-      }
+  if(stkPlaceFilter?!g.list.length:g.s.qty===0){
+    return false;
+  }
 
-      if(filterLow&&!(g.s.qty<=2)){
-        return false;
-      }
+  if(filterLow&&!(g.s.qty<=2)){
+    return false;
+  }
 
-      if(filterFav&&!favorites.has(g.key)){
-        return false;
-      }
-      if(stkSizeFilter && g.size!==stkSizeFilter){
-  return false;
-}
+  if(filterFav&&!favorites.has(g.key)){
+    return false;
+  }
+
+  if(stkSizeFilter && g.size!==stkSizeFilter){
+    return false;
+  }
 
       if(q){
         const hay=
