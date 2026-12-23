@@ -176,36 +176,6 @@ function renderRemByMat(){
   m2:p.w*p.l*p.qty/1e6,
   dt:rec.dt||''
 });
-      let pieceOrder=0;
-
-db.remainders.forEach(rec=>{
-  rec.pieces.forEach((p,pi)=>{
-    const piecePlace=p.place||rec.place||'';
-    if(remPlaceFilter&&piecePlace!==remPlaceFilter) return;
-    if(stkQ&&!searchMatch(`${p.mat} ${p.w}х${p.l} ${p.place||''}`,stkQ)) return;
-
-    allPieces.push({
-      recId:rec.id,
-      pi,
-      mat:p.mat,
-      w:p.w,
-      l:p.l,
-      qty:p.qty,
-      type:p.type,
-      manual:p.manual===true,
-      place:piecePlace,
-      m2:p.w*p.l*p.qty/1e6,
-      dt:rec.dt||'',
-      _order:pieceOrder++
-    });
-  });
-});
-
-allPieces.sort((a,b)=>{
-  const ta=Date.parse(a.dt)||0;
-  const tb=Date.parse(b.dt)||0;
-  return tb-ta || b._order-a._order;
-});
     });
   });
 
