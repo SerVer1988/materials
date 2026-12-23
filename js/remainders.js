@@ -248,10 +248,31 @@ function renderRemByMat(){
            onclick="toggleRemGroup('${matEsc}')">
         <span class="remmat-sel ${groupSelCls}" id="remmat-chk-${mi}">${groupSelIcon}</span>
         <span style="flex:1">${mat}</span>
-        <span style="display:flex;align-items:center;gap:6px">
-          ${netTag}
-          <span style="font-size:12px;color:var(--muted);transition:transform .2s;${isOpen?'transform:rotate(180deg)':''}">▼</span>
-        </span>
+ <span style="display:flex;align-items:center;gap:6px">
+  ${netTag}
+
+  <button
+    title="Удалить все обрезки ${escHtml(mat)}"
+    onclick="event.stopPropagation();deleteRemGroup('${matEsc}')"
+    style="
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      width:26px;
+      height:26px;
+      padding:0;
+      border:none;
+      border-radius:5px;
+      background:var(--rlt);
+      color:var(--red);
+      font-size:13px;
+      font-weight:800;
+      cursor:pointer;
+    "
+  >✕</button>
+
+  <span style="font-size:12px;color:var(--muted);transition:transform .2s;${isOpen?'transform:rotate(180deg)':''}">▼</span>
+</span>
       </div>
       <div style="display:${isOpen?'block':'none'}" id="remgroup-body-${mi}">
         ${pieceRows}
@@ -390,4 +411,39 @@ function toggleRemGroup(mat){
   if(remOpenGroups.has(mat)) remOpenGroups.delete(mat);
   else remOpenGroups.add(mat);
   renderRemByMat();
+}
+function deleteRemGroup(mat){
+  if(!mat) return;
+
+  const count=db.remainders.reduce((n,rec)=>{
+    return n + rec.pieces.filter(p=>p.mat===mat).length;
+  },0);
+
+  if(!count) return;
+
+  confirm2(
+    `Удалить все обрезки материала «${mat}»?`,
+    ()=>{
+      db.remainders.forEach(rec=>{
+        rec.pieces=rec.pieces.filter(p=>p.mat!==mat);
+
+        rec.totalM2=+rec.pieces
+          .filter(p=>p.type!=='scrap_sub')
+          .reduce((s,p)=>s+p.w*p.l*(p.qty||1)/1e6,0)
+          .toFixed(4);
+
+        rec.totalPcs=rec.pieces
+          .filter(p=>p.type!=='scrap_sub')
+          .reduce((s,p)=>s+(p.qty||1),0);
+      });
+
+      db.remainders=db.remainders.filter(rec=>rec.pieces.length);
+
+      remOpenGroups.delete(mat);
+      save();
+      renderRemByMat();
+
+      toast(`🗑️ Обрезки «${mat}» удалены`,'ok');
+    }
+  );
 }
