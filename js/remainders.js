@@ -179,15 +179,6 @@ function renderRemByMat(){
     });
   });
 
-    });
-
-  // Новые обрезки сверху, старые снизу
-  allPieces.sort((a,b)=>{
-    const ta=Date.parse(a.dt)||0;
-    const tb=Date.parse(b.dt)||0;
-    return tb-ta;
-  });
-
   if(!allPieces.length){container.innerHTML='<div class="empty"><div class="ei">✂️</div>Нет данных об обрезках</div>';return;}
 
   // Apply ≥0.5м² or ≤0.5м² filter per individual piece BEFORE grouping
