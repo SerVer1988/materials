@@ -158,35 +158,7 @@ function renderRemByMat(){
 
   // Add dt to allPieces lookup
 const allPieces=[];
-db.remainders.forEach(rec=>{
-  rec.pieces.forEach((p,pi)=>{
-    const piecePlace=p.place||rec.place||'';
-    if(remPlaceFilter&&piecePlace!==remPlaceFilter) return;
-    if(stkQ&&!searchMatch(`${p.mat} ${p.w}х${p.l} ${p.place||''}`,stkQ)) return;
-    allPieces.push({
-      recId:rec.id,
-      pi,
-      mat:p.mat,
-      w:p.w,
-      l:p.l,
-      qty:p.qty,
-      type:p.type,
-      manual:p.manual===true,
-      place:piecePlace,
-      m2:p.w*p.l*p.qty/1e6,
-      dt:rec.dt||''
-    });
-  });
-});
-
-// Новые обрезки сверху, старые снизу
-allPieces.sort((a,b)=>{
-  const ta=Date.parse(a.dt)||0;
-  const tb=Date.parse(b.dt)||0;
-  return ta-tb;
-});
-
-if(!allPieces.length){container.innerHTML='<div class="empty"><div class="ei">✂️</div>Нет данных об обрезках</div>';return;}
+db.remainders.forEach(rec=>{container.innerHTML='<div class="empty"><div class="ei">✂️</div>Нет данных об обрезках</div>';return;}
 
   // Apply ≥0.5м² or ≤0.5м² filter per individual piece BEFORE grouping
   const visiblePieces = remBigFilter
