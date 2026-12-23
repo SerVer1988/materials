@@ -582,7 +582,42 @@ function goToOrderMat(kind,id){
   const r=(db[kind]||[]).find(x=>x.id===id); if(!r||!r.order) return;
   if(!focusOrder(r.order,r.mat)) toast('Заказ не найден: '+r.order,'err');
 }
+function goToExpenseFromPlan(order, mat){
+  order=String(order||'').trim();
+  if(!order) return;
 
+  const r=(db.expense||[]).find(x=>{
+    if(!x || x.order!==order || x.rev || x.brak) return false;
+    if(mat && normName(x.mat)!==normName(mat)) return false;
+
+    const q=x.qty||0;
+    const d=parseSizeStr(x.det||'');
+    const full=(x.etype==='full'||!x.etype);
+
+    return (
+      (x.m2>0) ||
+      (d && d.w>0 && d.l>0 && q>0) ||
+      (full && ((x.w>0&&x.l>0) || parseSizeStr(x.size||'')))
+    );
+  });
+
+  if(!r){
+    toast(`Расход по «${order}»${mat?' / '+mat:''} не найден`,'err');
+    return;
+  }
+
+  go('expense');
+
+  const si=document.getElementById('out-s');
+  if(si) si.value='';
+
+  setTimeout(()=>{
+    const row=[...document.querySelectorAll('#out-tbody tr[data-rid]')]
+      .find(x=>String(x.dataset.rid)===String(r.id));
+
+    if(row) flashEl(row);
+  },300);
+}
 function copyOrderName(i,ev){
   if(ev) ev.stopPropagation();
   const key=(window.__planKeys||[])[i]; if(key===undefined) return;
