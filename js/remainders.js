@@ -14,7 +14,7 @@ function addPiece(){
   if(!MATS.includes(mat)){MATS.push(mat);releaseRename('mats',mat);save();}
 
   // Сразу сохраняем в базу — без промежуточного буфера
-  const piece={mat,w,l,qty,type:'scrap_add',place};
+  const piece={mat,w,l,qty,type:'scrap_add',manual:true,place};
   const m2=+(w*l*qty/1e6).toFixed(4);
   db.remainders.push({
     id:Date.now(), dt:now(),
@@ -163,7 +163,19 @@ function renderRemByMat(){
       const piecePlace=p.place||rec.place||'';
       if(remPlaceFilter&&piecePlace!==remPlaceFilter) return;
       if(stkQ&&!searchMatch(`${p.mat} ${p.w}х${p.l} ${p.place||''}`,stkQ)) return;
-      allPieces.push({recId:rec.id,pi,mat:p.mat,w:p.w,l:p.l,qty:p.qty,type:p.type,place:piecePlace,m2:p.w*p.l*p.qty/1e6, dt:rec.dt||''});
+      allPieces.push({
+  recId:rec.id,
+  pi,
+  mat:p.mat,
+  w:p.w,
+  l:p.l,
+  qty:p.qty,
+  type:p.type,
+  manual:p.manual===true,
+  place:piecePlace,
+  m2:p.w*p.l*p.qty/1e6,
+  dt:rec.dt||''
+});
     });
   });
 
@@ -210,7 +222,9 @@ function renderRemByMat(){
       const bk=bookMap[`${p.mat}||${p.w}x${p.l}||${p.place||''}`]||[];
       const bookTag=bk.map(o=>`<span class="rchip" title="В брони: ${escHtml(o)}">🔒 ${escHtml(splitOrder(o).no)}</span>`).join('');
       const dateTag=p.dt?`<span class="piece-dt">${shortDt(p.dt)}</span>`:'';
-      const typeTag=`<span class="piece-type-ico"${p.type==='scrap_add'?' title="Добавлен вручную">✍':'>'}</span>`;
+      const typeTag=p.manual
+  ? `<span class="piece-type-ico" title="Добавлен вручную">✍</span>`
+  : '';
 
       const placeOpts=PLACES.map(pl=>`<option value="${pl}"${p.place===pl?' selected':''}>${pl}</option>`).join('')+`<option value="${CUSTOM_VAL}">✏️ Свой вариант...</option>`;
       const matOptsAc=`<div class="ac-wrap"><input type="text" id="pef-mat-${p.recId}-${p.pi}" value="${p.mat.replace(/"/g,'&quot;')}" autocomplete="off" oninput="acInputEl(this,'pef-mat-${p.recId}-${p.pi}')" onfocus="acInputEl(this,'pef-mat-${p.recId}-${p.pi}')" onblur="acBlur('pef-mat-${p.recId}-${p.pi}')" onkeydown="acKey(event,'pef-mat-${p.recId}-${p.pi}')"><div class="ac-dropdown" id="ac-pef-mat-${p.recId}-${p.pi}"></div></div>`;
