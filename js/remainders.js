@@ -183,7 +183,7 @@ db.remainders.forEach(rec=>{
 allPieces.sort((a,b)=>{
   const ta=Date.parse(a.dt)||0;
   const tb=Date.parse(b.dt)||0;
-  return tb-ta;
+  return ta-tb;
 });
 
 if(!allPieces.length){container.innerHTML='<div class="empty"><div class="ei">✂️</div>Нет данных об обрезках</div>';return;}
