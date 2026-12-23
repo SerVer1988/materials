@@ -697,7 +697,24 @@ function renderPlanOrders(){
     const chk=(m,on)=>{
       return `<span class="po-chk${on?' on':''}" data-o="${escHtml(o)}" data-m="${escHtml(m)}" onclick="toggleMatDone(this)" title="${on?'Вырезан и готов (нажмите, чтобы снять)':'Отметить: материал вырезан и готов'}"><svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="10.5" class="c"/><path d="M7 12.5l3.4 3.4L17 9" class="t"/></svg></span>`; };
     const rows=`<div class="po-row po-head"><span></span><span></span><span></span><span>нужно</span><span>вырезано</span><span>итог, м²</span><span></span></div>`+
-      mats.map(e=>{ const on=matDoneEff(o,e); return `<div class="po-row${on?' po-done':''}" data-m="${escHtml(e.mat)}"><span class="po-mg${typeof mergeHas==='function'&&mergeHas(o,e.mat)?' on':''}" data-o="${escHtml(o)}" data-m="${escHtml(e.mat)}" onclick="toggleMergeSel(this)" title="Объединённый рез: отметить материал (красный = выбран)">${PL_ICON_LINK}</span>${chk(e.mat,on)}<div class="po-mat" data-o="${escHtml(o)}" data-m="${escHtml(e.mat)}" onclick="openMatNote(this)" title="Пометка: нет материала, ждём поставку…">${matChip(e.mat)}${(typeof matNoteGet==='function'&&matNoteGet(o,e.mat))?`<span class="po-note" title="${escHtml(matNoteGet(o,e.mat))}">⚠️ ${escHtml(matNoteGet(o,e.mat))}</span>`:''}</div><span class="po-c"><b>${f2(e.need)}</b></span><span class="po-c"><b>${f2(e.spent)}</b></span>${poDiffHtml(e.need,e.spent,isClosed)}<span class="po-del" data-o="${escHtml(o)}" data-m="${escHtml(e.mat)}" onclick="deleteOrderMat(this)" title="Удалить позицию из заказа">✕</span></div>`; }).join('');
+      mats.map(e=>{ const on=matDoneEff(o,e); return `<div class="po-row${on?' po-done':''}" data-m="${escHtml(e.mat)}"><span class="po-mg${typeof mergeHas==='function'&&mergeHas(o,e.mat)?' on':''}" data-o="${escHtml(o)}" data-m="${escHtml(e.mat)}" onclick="toggleMergeSel(this)" title="Объединённый рез: отметить материал (красный = выбран)">${PL_ICON_LINK}</span>${chk(e.mat,on)}<div class="po-mat" data-o="${escHtml(o)}" data-m="${escHtml(e.mat)}" onclick="openMatNote(this)" title="Пометка: нет материала, ждём поставку…">${matChip(e.mat)}${(typeof matNoteGet==='function'&&matNoteGet(o,e.mat))?`<span class="po-note" title="${escHtml(matNoteGet(o,e.mat))}">⚠️ ${escHtml(matNoteGet(o,e.mat))}</span>`:''}</div><span class="po-c"><b>${f2(e.need)}</b></span><span class="po-c"><b>${f2(e.spent)}</b></span>${poDiffHtml(e.need,e.spent,isClosed)}
+<span style="display:flex;align-items:center;gap:4px">
+  ${e.spent>0
+    ? `<button
+         class="dbtn gbtn"
+         title="К расходу"
+         onclick="event.stopPropagation();goToExpenseFromPlan('${escHtml(o)}','${escHtml(e.mat)}')"
+       >${PL_ICON_GO}</button>`
+    : ''
+  }
+  <span
+    class="po-del"
+    data-o="${escHtml(o)}"
+    data-m="${escHtml(e.mat)}"
+    onclick="deleteOrderMat(this)"
+    title="Удалить позицию из заказа"
+  >✕</span>
+</span></div>`; }).join('');
     return `<div class="ocard pl-ocard ${isClosed?'is-closed ':''}${priority===1?'pl-priority-low':''}" data-o="${escHtml(o)}">
       <div class="ohead pl-ohead" style="cursor:pointer" onclick="togglePlanOrder(${oi})">
 <div class="otitle">
