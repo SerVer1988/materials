@@ -179,7 +179,7 @@ db.remainders.forEach(rec=>{
   });
 });
 
-// Старые обрезки сверху, новые снизу
+// Новые обрезки сверху, старые снизу
 allPieces.sort((a,b)=>{
   const ta=Date.parse(a.dt)||0;
   const tb=Date.parse(b.dt)||0;
