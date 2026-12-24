@@ -28,33 +28,43 @@ function saveExpense(){
     const missing=qty-check.available;
 
     askDialog(
-      `Недостаточно материала:\n`+
-      `${mat} · ${size}\n\n`+
-      `Доступно: ${check.available} шт.\n`+
-      `Нужно: ${qty} шт.\n`+
-      `Не хватает: ${missing} шт.\n\n`+
-      `Добавить материал?`,
-      'Добавить',
-      'Отмена',
-      'bprim',
-      ()=>{
-        const inMat=document.getElementById('in-mat');
-        const inPre=document.getElementById('in-pre');
-        const inQty=document.getElementById('in-qty');
+  `Недостаточно материала:\n`+
+  `${mat} · ${size}\n\n`+
+  `Доступно: ${check.available} шт.\n`+
+  `Нужно: ${qty} шт.\n`+
+  `Не хватает: ${missing} шт.\n\n`+
+  `Добавить материал?`,
+  'Добавить',
+  'Отмена',
+  'bprim',
+  ()=>{
+    const sz=getSizeWL('out-pre');
 
-        if(inMat) inMat.value=mat;
-        if(inPre) inPre.value=size;
-        if(inQty) inQty.value=missing;
+    db.income.push({
+      id:Date.now(),
+      dt:now(),
+      mat,
+      size,
+      w:sz.w,
+      l:sz.l,
+      qty:missing,
+      place:'',
+      order:'',
+      note:''
+    });
 
-        document.getElementById('add-income')?.classList.add('open');
+    save();
+    renderAll();
 
-        renderIn();
-        window.scrollTo(0,0);
-      },
-      null
-    );
+    toast(`✅ ${mat} · ${size} · ${missing} шт. добавлено в наличие`,'ok');
 
-    return;
+    // Повторно запускаем расход — теперь материала хватает
+    saveExpense();
+  },
+  null
+);
+
+return;
   }
 }
   const cat=normCategory((document.getElementById('out-cat')?.value||'').trim());            // «табличка» → «Табличка(и)»
